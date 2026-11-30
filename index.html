@@ -122,6 +122,7 @@ td.q{color:var(--flag);font-family:Jua;font-size:22px}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){.warn.show{animation:none}}
 @media(max-width:600px){.qtext{font-size:16px}table{font-size:14px}th,td{padding:5px 2px}.joy{width:110px;height:110px}.jbtn{width:90px;height:90px}.help{display:none}.chip{font-size:16px}}
+.pvbox{position:relative}.cos{position:absolute;font-size:34px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -216,7 +217,28 @@ const ITEMS=[
 let save={stars:[0,0,0,0,0],alt:[0,0,0,0,0]};
 try{const s=JSON.parse(localStorage.getItem('avgPirate'));if(s&&s.stars)save=s}catch(e){}
 save.bonus=save.bonus||0;save.skins=save.skins||['captain','anne','henry'];save.items=save.items||[];save.skin=save.skin||'captain';save.item=save.item||'';
+save.spent=save.spent||0;save.cos=save.cos||[];save.on=save.on||{};
 const store=()=>{try{localStorage.setItem('avgPirate',JSON.stringify(save))}catch(e){}};
+const COS=[
+ {id:'hat1',slot:'hat',name:'삼각 모자',icon:'🎩',price:150},
+ {id:'hat2',slot:'hat',name:'황금 왕관',icon:'👑',price:400},
+ {id:'eye1',slot:'eye',name:'멋쟁이 선글라스',icon:'🕶️',price:120},
+ {id:'eye2',slot:'eye',name:'바다 고글',icon:'🥽',price:200},
+ {id:'cape1',slot:'cape',name:'바람 스카프',icon:'🧣',price:180},
+ {id:'cape2',slot:'cape',name:'선장 코트',icon:'🧥',price:350},
+ {id:'pet1',slot:'pet',name:'앵무새',icon:'🦜',price:300},
+ {id:'pet2',slot:'pet',name:'장난꾸러기 원숭이',icon:'🐒',price:350},
+ {id:'pet3',slot:'pet',name:'꼬마 게',icon:'🦀',price:250}];
+const coins=()=>sum(save.alt)+save.bonus-save.spent;
+function cosOverlay(){const p={hat:'top:-4px;left:50%;transform:translateX(-50%)',eye:'top:30%;left:50%;transform:translateX(-50%)',cape:'bottom:6px;left:6px',pet:'bottom:6px;right:6px'};
+ return COS.filter(c=>save.on[c.slot]===c.id).map(c=>`<span class="cos" style="${p[c.slot]}">${c.icon}</span>`).join('')}
+function shopHTML(){return `<h3 class="sub">해적 상점 · 🪙 ${coins()}</h3><p class="goal" style="margin:0 0 8px">금화로 꾸미기 아이템을 살 수 있어요. 산 아이템은 누르면 껴 볼 수 있어요.</p><div class="grid">${COS.map(c=>{const own=save.cos.includes(c.id),on=save.on[c.slot]===c.id;
+ return `<button class="card ${on?'on':''}" data-cos="${c.id}"><div class="face itemface">${c.icon}</div><b>${c.name}</b><small>${own?(on?'착용 중 · 누르면 벗기':'가지고 있어요 · 누르면 착용'):'🪙 '+c.price+(coins()<c.price?' · 금화가 모자라요':'')}</small>${on?'<em>착용 중</em>':''}</button>`}).join('')}</div>`}
+function buyCos(id){const c=COS.find(x=>x.id===id);if(!c)return;
+ if(save.cos.includes(id))save.on[c.slot]=save.on[c.slot]===id?'':id;
+ else if(coins()>=c.price){save.spent+=c.price;save.cos.push(id);save.on[c.slot]=id}
+ else return;
+ store();const a=$('#pAlt');if(a)a.textContent=`🪙 ${coins()}`;drawCabin()}
 
 /* ---------- 문제 만들기 ---------- */
 function makeData(n,avg,sp,lo,hi){
@@ -328,13 +350,13 @@ function drawMap(){
      <small>${i+1}번 섬 · ${s.name}${lock?' · 잠김':''}</small><h3>${s.title}</h3><small>${s.desc} · 부두 ${s.n}개</small>
      <span class="stars">${'★'.repeat(save.stars[i])}${'☆'.repeat(3-save.stars[i])}</span></button>`}).join('');
   $('#pStar').textContent=`⭐ ${sum(save.stars)} / 15`;
-  $('#pAlt').textContent=`🪙 ${sum(save.alt)+save.bonus}`;drawCabin();
+  $('#pAlt').textContent=`🪙 ${coins()}`;drawCabin();
 }
 
 /* ---------- 선실: 캐릭터와 아이템 고르기 ---------- */
 function drawCabin(){
   const el=$('#cabin');if(!el)return;
-  el.innerHTML=`<div class="cabtop"><div class="pvbox"><canvas id="pv" aria-label="선택한 캐릭터 미리보기"></canvas><span id="pvname"></span></div><div><h2>선실 · 내 해적 고르기</h2>
+  el.innerHTML=`<div class="cabtop"><div class="pvbox"><canvas id="pv" aria-label="선택한 캐릭터 미리보기"></canvas>${cosOverlay()}<span id="pvname"></span></div><div><h2>선실 · 내 해적 고르기</h2>
    <p class="goal" style="margin:4px 0 10px">캐릭터는 마음대로 골라요. 섬을 통과하면 보물상자에서 아이템이 무작위로 나와요. 아이템은 하나만 장착할 수 있어요.</p>
    <p class="goal">지금 장비: <b>${skinOf(save.skin).name}</b>${save.item?' + '+ITEMS.find(t=>t.id===save.item).icon+' '+ITEMS.find(t=>t.id===save.item).name:' (아이템 없음)'}</p></div></div>
    <h3 class="sub">캐릭터</h3><div class="grid">${SKINS.map(k=>{const own=true,on=save.skin===k.id;
@@ -343,6 +365,8 @@ function drawCabin(){
    <h3 class="sub">아이템</h3><div class="grid">${ITEMS.map(t=>{const own=save.items.includes(t.id),on=save.item===t.id;
      return `<button class="card ${on?'on':''}" data-item="${t.id}" ${own?'':'disabled'}><div class="face itemface">${own?t.icon:'?'}</div>
      <b>${own?t.name:'???'}</b><small>${own?t.desc:'보물상자에서 얻을 수 있어요'}</small>${on?'<em>장착 중 · 누르면 해제</em>':''}</button>`}).join('')}</div>`;
+  el.insertAdjacentHTML('beforeend',shopHTML());
+  el.querySelectorAll('[data-cos]').forEach(b=>b.onclick=()=>buyCos(b.dataset.cos));
   pvAttach();
 }
 /* 선실 미리보기 (작은 3D 화면) */
@@ -1009,7 +1033,7 @@ $('#mute').onclick=e=>{SND.init();SND.toggle();muteLbl();e.currentTarget.blur()}
 let resetArm=false;
 $('#reset').onclick=e=>{
   if(!resetArm){resetArm=true;e.target.textContent='정말 지울까요? 한 번 더 누르세요';setTimeout(()=>{resetArm=false;e.target.textContent='기록 지우고 처음부터'},3000);return}
-  save={stars:[0,0,0,0,0],alt:[0,0,0,0,0],bonus:0,skins:['captain','anne','henry'],items:[],skin:'captain',item:''};store();resetArm=false;e.target.textContent='기록 지우고 처음부터';drawMap();
+  save={stars:[0,0,0,0,0],alt:[0,0,0,0,0],bonus:0,spent:0,cos:[],on:{},skins:['captain','anne','henry'],items:[],skin:'captain',item:''};store();resetArm=false;e.target.textContent='기록 지우고 처음부터';drawMap();
 };
 drawMap();
 }
