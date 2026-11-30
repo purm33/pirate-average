@@ -235,6 +235,7 @@ const COS=[
  {id:'pet2',slot:'pet',name:'장난꾸러기 원숭이',icon:'🐒',price:350},
  {id:'pet3',slot:'pet',name:'꼬마 게',icon:'🦀',price:250}];
 const coins=()=>sum(save.alt)+save.bonus-save.spent;
+if(save.cos.length){save.cos.forEach(id=>{const c=COS.find(x=>x.id===id);if(c)save.spent-=c.price});save.cos=[];save.on={};store()}
 function cosOverlay(){const p={hat:'top:-4px;left:50%;transform:translateX(-50%)',eye:'top:30%;left:50%;transform:translateX(-50%)',cape:'bottom:6px;left:6px',pet:'bottom:6px;right:6px'};
  return COS.filter(c=>save.on[c.slot]===c.id).map(c=>`<span class="cos" style="${p[c.slot]}">${c.icon}</span>`).join('')}
 function shopHTML(){return `<h3 class="sub">해적 상점 · 🪙 ${coins()}</h3><p class="goal" style="margin:0 0 8px">금화로 꾸미기 아이템을 살 수 있어요. 산 아이템은 누르면 껴 볼 수 있어요.</p><div class="grid">${COS.map(c=>{const own=save.cos.includes(c.id),on=save.on[c.slot]===c.id;
@@ -369,25 +370,27 @@ const I3IT=[
  {id:'flag',icon:'🏴‍☠️',name:'해적 깃발',price:90,mk:()=>grp(mm(new THREE.CylinderGeometry(.05,.05,2.2,6),0x6b4a2b,0,1.1,0),mm(new THREE.BoxGeometry(.9,.55,.04),0x222222,.45,1.8,0),mm(new THREE.SphereGeometry(.12,8,6),0xffffff,.45,1.8,.04))},
  {id:'fire',icon:'🔥',name:'모닥불',price:80,mk:()=>grp(mm(new THREE.CylinderGeometry(.55,.6,.12,8),0x777777,0,.06,0),mm(new THREE.ConeGeometry(.33,.9,6),0xff7a1a,0,.55,0),mm(new THREE.ConeGeometry(.18,.6,6),0xffd23a,0,.5,0))},
  {id:'flower',icon:'🌺',name:'꽃밭',price:40,mk:()=>grp(...[[0,0,0xff6f91],[.3,.1,0xffd23a],[-.25,.2,0xffffff],[.1,-.3,0xff6f91],[-.2,-.25,0xffd23a]].map(([x,z,c])=>grp(mm(new THREE.CylinderGeometry(.03,.03,.3,5),0x3b9a3b,x,.15,z),mm(new THREE.SphereGeometry(.13,8,6),c,x,.34,z))))}];
-const i3={on:false,az:.6,el:.75,d:17,objs:[],pets:[],sel:null,item:null};
+const i3={on:false,az:.6,el:.85,d:24,objs:[],pets:[],sel:null,item:null};
 async function i3make(it,v){const g=new THREE.Group();if(it.f){const n=it.f[v%it.f.length];await ensure(n);const L=LIB[n],o=skClone(L.scene),k=it.h/L.size.y;o.scale.setScalar(k);o.position.y=-L.box.min.y*k;g.add(o)}else g.add(it.mk());return g}
 async function i3add(e){const it=I3IT.find(x=>x.id===e.id);if(!it)return;const g=await i3make(it,e.v||0);g.position.set(e.x,.05,e.z);g.rotation.y=e.ry||0;g.userData.e=e;i3.S.add(g);i3.objs.push(g)}
 function i3init(){if(i3.R)return;const c=$('#i3c');i3.R=new THREE.WebGLRenderer({canvas:c,antialias:true});i3.R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));i3.R.outputColorSpace=THREE.SRGBColorSpace;
  const S=i3.S=new THREE.Scene();S.background=new THREE.Color(0x8fd3f0);S.fog=new THREE.Fog(0x8fd3f0,35,80);
  S.add(new THREE.HemisphereLight(0xffffff,0xe8d28a,2.2));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(6,10,5);S.add(dl);
  const w=new THREE.Mesh(new THREE.CircleGeometry(90,32),new THREE.MeshStandardMaterial({color:0x2a9fd0,roughness:.5}));w.rotation.x=-Math.PI/2;w.position.y=-.35;S.add(w);
- S.add(mm(new THREE.CylinderGeometry(7.2,8,.7,40),0xe8c77a,0,-.3,0),mm(new THREE.CylinderGeometry(6.4,6.9,.1,40),0x6fbf5a,0,0,0));
+ S.add(mm(new THREE.CylinderGeometry(7.2,8,.7,40),0xe8c77a,0,-.35,0),mm(new THREE.CylinderGeometry(6.4,6.9,.1,40),0x6fbf5a,0,0,0));
  i3.C=new THREE.PerspectiveCamera(45,1,.1,200);let pd=null;
  c.onpointerdown=e=>{pd={x:e.clientX,y:e.clientY,az:i3.az,el:i3.el,m:0};c.setPointerCapture(e.pointerId)};
  c.onpointermove=e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.hypot(dx,dy)>6)pd.m=1;if(pd.m){i3.az=pd.az-dx*.008;i3.el=Math.max(.25,Math.min(1.35,pd.el+dy*.006))}};
  c.onpointerup=e=>{if(pd&&!pd.m)i3tap(e);pd=null};c.onpointercancel=()=>{pd=null};
- c.onwheel=e=>{e.preventDefault();i3.d=Math.max(8,Math.min(30,i3.d+e.deltaY*.02))}}
+ c.onwheel=e=>{e.preventDefault();i3.d=Math.max(8,Math.min(38,i3.d+e.deltaY*.02))}}
 function i3tap(e){const r=i3.R.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),i3.C);
  const hit=rc.intersectObjects(i3.objs,true)[0],pt=new THREE.Vector3(),has=rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-.05),pt),ok=has&&Math.hypot(pt.x,pt.z)<6.3;
  if(i3.item){if(ok)i3place(pt);return}
  if(hit){let o=hit.object;while(o&&!o.userData.e)o=o.parent;i3.sel=o||null}else{i3.sel=null;if(ok)i3.goal=pt.clone()}i3ui()}
-async function i3place(pt){const it=I3IT.find(x=>x.id===i3.item);if(!it||coins()<it.price)return;save.spent+=it.price;
- const e={id:it.id,x:Math.round(pt.x*2)/2,z:Math.round(pt.z*2)/2,ry:Math.random()*6.28,v:Math.floor(Math.random()*3)};save.i3.push(e);store();await i3add(e);i3ui()}
+async function i3place(pt){const it=I3IT.find(x=>x.id===i3.item);if(!it)return;const sh=!!i3.fb;if(!sh&&coins()<it.price)return;
+ const e={id:it.id,x:Math.round(pt.x*2)/2,z:Math.round(pt.z*2)/2,ry:Math.random()*6.28,v:Math.floor(Math.random()*3)};
+ if(sh){i3.D.push(i3.fb.ref,e);return}
+ save.spent+=it.price;save.i3.push(e);store();await i3add(e);i3ui()}
 async function i3hero(){const f=skinOf(save.skin).file;await ensure(f);if(i3.hf===f)return;i3.hf=f;if(i3.hero)i3.S.remove(i3.hero);
  const L=LIB[f],o=skClone(L.scene),k=1.5/L.size.y;o.scale.setScalar(k);o.position.y=-L.box.min.y*k;const g=new THREE.Group();g.add(o);g.position.set(0,.05,2);i3.S.add(g);i3.hero=g;i3.mix=new THREE.AnimationMixer(o);
  const f1=n=>L.anims.find(a=>n.test(a.name));i3.A={idle:f1(/idle/i)||L.anims[0],walk:f1(/walk/i)||f1(/run/i)};i3.cur=null;i3anim('idle')}
@@ -396,30 +399,42 @@ function i3pets(){i3.pets.forEach(p=>i3.S.remove(p.s));i3.pets=save.pets.map(p=>
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true})),z=.9+petLv(p)*.5,a=Math.random()*6.28,r=Math.random()*4;s.scale.set(z,z,1);s.position.set(Math.cos(a)*r,.05+z/2,Math.sin(a)*r);i3.S.add(s);return{s,tx:s.position.x,tz:s.position.z}})}
 function i3loop(){if(!i3.on)return;requestAnimationFrame(i3loop);const dt=Math.min(.05,i3.clock.getDelta()),R=i3.R,c=R.domElement,w=c.clientWidth,h=c.clientHeight,pr=R.getPixelRatio();
  if(c.width!==Math.round(w*pr)||c.height!==Math.round(h*pr)){R.setSize(w,h,false);i3.C.aspect=w/h;i3.C.updateProjectionMatrix()}
- const{az,el,d}=i3;i3.C.position.set(d*Math.cos(el)*Math.sin(az),d*Math.sin(el),d*Math.cos(el)*Math.cos(az));i3.C.lookAt(0,.5,0);
+ const{az,el,d}=i3;i3.C.position.set(d*Math.cos(el)*Math.sin(az),d*Math.sin(el),d*Math.cos(el)*Math.cos(az));i3.C.lookAt(0,-1,0);
  const hr=i3.hero;if(hr){if(i3.goal){const dx=i3.goal.x-hr.position.x,dz=i3.goal.z-hr.position.z,q=Math.hypot(dx,dz);if(q>.15){hr.position.x+=dx/q*2.4*dt;hr.position.z+=dz/q*2.4*dt;hr.rotation.y=Math.atan2(dx,dz);i3anim('walk')}else{i3.goal=null;i3anim('idle')}}i3.mix.update(dt)}
  for(const p of i3.pets){const dx=p.tx-p.s.position.x,dz=p.tz-p.s.position.z,q=Math.hypot(dx,dz);if(q<.1){const a=Math.random()*6.28,r=Math.random()*5.5;p.tx=Math.cos(a)*r;p.tz=Math.sin(a)*r}else{p.s.position.x+=dx/q*.6*dt;p.s.position.z+=dz/q*.6*dt}}
  R.render(i3.S,i3.C)}
 function i3ui(){const u=$('#i3ui'),b='pointer-events:auto;';i3.objs.forEach(o=>o.scale.setScalar(o===i3.sel?1.1:1));
- u.innerHTML=`<div style="${b}position:absolute;top:8px;left:8px;display:flex;gap:8px;align-items:center"><button class="go" id="i3x">✕ 닫기</button><b style="background:#fff;border-radius:14px;padding:6px 12px">🪙 ${coins()}</b><button id="i3p">＋</button><button id="i3m">−</button></div>
- <p style="position:absolute;top:58px;left:10px;margin:0;color:#fff;font-weight:700;text-shadow:0 1px 3px #0009">${i3.item?'놓을 자리를 톡 누르세요':'빈 땅 톡: 걷기 · 물건 톡: 선택 · 끌기: 둘러보기'}</p>
+ u.innerHTML=`<div style="${b}position:absolute;top:8px;left:8px;display:flex;gap:8px;align-items:center"><button class="go" id="i3x">✕ 닫기</button><b style="background:#fff;border-radius:14px;padding:6px 12px">${i3.fb?'👥 '+i3.fb.g+'모둠 섬':'🪙 '+coins()}</b>${i3.fb?'<button id="i3c0">섬 비우기</button>':''}<button id="i3p">＋</button><button id="i3m">−</button></div>
+ <p style="position:absolute;top:58px;left:10px;margin:0;color:#fff;font-weight:700;text-shadow:0 1px 3px #0009">${i3.msg||(i3.item?'놓을 자리를 톡 누르세요':'빈 땅 톡: 걷기 · 물건 톡: 선택 · 끌기: 둘러보기')}</p>
  ${i3.sel?`<div style="${b}position:absolute;bottom:140px;left:50%;transform:translateX(-50%);display:flex;gap:8px"><button class="go" id="i3r">↻ 돌리기</button><button class="go" id="i3d">🗑️ 치우기</button></div>`:''}
- <div style="${b}position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:8px;background:#fffc"><button class="card ${i3.item?'':'on'}" id="i3w" style="min-width:84px"><div class="face itemface">🚶</div><small>걷기</small></button>${I3IT.map(t=>`<button class="card ${i3.item===t.id?'on':''}" data-i3="${t.id}" style="min-width:84px"><div class="face itemface">${t.icon}</div><small>${t.name}<br>🪙 ${t.price}${coins()<t.price?'<br>부족':''}</small></button>`).join('')}</div>`;
+ <div style="${b}position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:8px;background:#fffc"><button class="card ${i3.item?'':'on'}" id="i3w" style="min-width:84px"><div class="face itemface">🚶</div><small>걷기</small></button>${I3IT.map(t=>`<button class="card ${i3.item===t.id?'on':''}" data-i3="${t.id}" style="min-width:84px"><div class="face itemface">${t.icon}</div><small>${t.name}<br>${i3.fb?'무료':'🪙 '+t.price+(coins()<t.price?'<br>부족':'')}</small></button>`).join('')}</div>`;
  $('#i3x').onclick=()=>{i3.on=false;$('#i3').style.display='none';drawMap()};
- $('#i3p').onclick=()=>{i3.d=Math.max(8,i3.d-2)};$('#i3m').onclick=()=>{i3.d=Math.min(30,i3.d+2)};
+ $('#i3p').onclick=()=>{i3.d=Math.max(8,i3.d-2)};$('#i3m').onclick=()=>{i3.d=Math.min(38,i3.d+2)};
  $('#i3w').onclick=()=>{i3.item=null;i3ui()};
  u.querySelectorAll('[data-i3]').forEach(b=>b.onclick=()=>{i3.item=i3.item===b.dataset.i3?null:b.dataset.i3;i3.sel=null;i3ui()});
- const r=$('#i3r'),d=$('#i3d');
- if(r)r.onclick=()=>{i3.sel.rotation.y+=Math.PI/4;i3.sel.userData.e.ry=i3.sel.rotation.y;store()};
- if(d)d.onclick=()=>{const o=i3.sel,e=o.userData.e,it=I3IT.find(x=>x.id===e.id);save.spent-=it?it.price:0;save.i3=save.i3.filter(x=>x!==e);store();i3.S.remove(o);i3.objs=i3.objs.filter(x=>x!==o);i3.sel=null;i3ui()}}
-async function openIsle3D(){$('#i3').style.display='block';i3init();i3.on=true;i3.clock=new THREE.Clock();i3.item=null;i3.sel=null;i3ui();i3loop();
- if(!i3.loaded){i3.loaded=true;for(const e of save.i3)await i3add(e)}
- i3pets();await i3hero().catch(()=>{})}
+ const r=$('#i3r'),d=$('#i3d'),c0=$('#i3c0');
+ if(c0)c0.onclick=()=>{if(confirm('모둠 친구들이 모두 좋다고 했나요? 섬의 물건이 모두 사라져요.'))i3.D.set(i3.fb.ref,null)};
+ if(r)r.onclick=()=>{i3.sel.rotation.y+=Math.PI/4;i3.sel.userData.e.ry=i3.sel.rotation.y;if(i3.fb)i3.D.update(i3.D.child(i3.fb.ref,i3.sel.userData.e.k),{ry:i3.sel.rotation.y});else store()};
+ if(d)d.onclick=()=>{if(i3.fb){i3.D.remove(i3.D.child(i3.fb.ref,i3.sel.userData.e.k));i3.sel=null;i3ui();return}const o=i3.sel,e=o.userData.e,it=I3IT.find(x=>x.id===e.id);save.spent-=it?it.price:0;save.i3=save.i3.filter(x=>x!==e);store();i3.S.remove(o);i3.objs=i3.objs.filter(x=>x!==o);i3.sel=null;i3ui()}}
+const FBCFG={apiKey:"AIzaSyCv1956XsVJqq4k3uAzafnUywm4ZYKxR5g",authDomain:"pirate-average.firebaseapp.com",databaseURL:"https://pirate-average-default-rtdb.firebaseio.com",projectId:"pirate-average",storageBucket:"pirate-average.firebasestorage.app",messagingSenderId:"621269413092",appId:"1:621269413092:web:8a0bc675b01cea8a4310f1"};
+async function i3sync(snap){const d=snap.val()||{},have=new Map(i3.objs.filter(o=>o.userData.e.k).map(o=>[o.userData.e.k,o]));
+ for(const o of have.values())if(!d[o.userData.e.k]){i3.S.remove(o);i3.objs=i3.objs.filter(x=>x!==o);if(i3.sel===o)i3.sel=null}
+ for(const k in d){const o=have.get(k);if(o){o.rotation.y=d[k].ry||0;o.userData.e.ry=o.rotation.y}else if(!i3.pend.has(k)){i3.pend.add(k);await i3add({...d[k],k});i3.pend.delete(k)}}
+ i3ui()}
+function i3group(){s2box(`<h2>모둠 섬 약속</h2><ol style="text-align:left;line-height:1.6;font-size:17px"><li>섬은 우리 모둠 모두의 것이에요. 한 사람이 자리를 다 차지하지 않아요.</li><li>친구가 놓은 물건을 옮기거나 치우기 전에는 꼭 물어봐요.</li><li>물건을 놓기 전에 “여기에 놓을게”라고 알려 줘요.</li><li>마음에 안 들어도 화내지 않고, 이유를 말하고 함께 정해요.</li><li>섬 비우기는 모둠 친구들이 모두 좋다고 할 때만 눌러요.</li><li>섬에는 이름이나 개인정보를 쓰지 않아요.</li></ol><p><b>약속을 지키겠다면 우리 모둠 번호를 눌러요</b></p><div class="btns">${[1,2,3,4,5,6].map(n=>`<button class="go" data-g="${n}">${n}모둠</button>`).join('')}</div><div class="btns" style="margin-top:8px"><button id="s2n">취소</button></div>`);
+ document.querySelectorAll('#ovBox [data-g]').forEach(b=>b.onclick=()=>{$('#ov').classList.remove('show');openIsle3D(b.dataset.g)});$('#s2n').onclick=()=>$('#ov').classList.remove('show')}
+async function openIsle3D(g){$('#i3').style.display='block';i3init();
+ i3.objs.forEach(o=>i3.S.remove(o));i3.objs=[];i3.sel=null;i3.fb=null;i3.msg='';i3.pend=new Set();if(i3.unsub){i3.unsub();i3.unsub=null}
+ i3.on=true;i3.clock=new THREE.Clock();i3.item=null;i3ui();i3loop();
+ if(g&&FBCFG){try{const A=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),D=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js');
+  const app=A.getApps().length?A.getApp():A.initializeApp(FBCFG),ref=D.ref(D.getDatabase(app),'islands/'+g);i3.D=D;i3.fb={ref,g};i3.unsub=D.onValue(ref,i3sync)}catch(e){i3.msg='연결에 실패했어요. 인터넷을 확인해 주세요.'}}
+ else for(const e of save.i3)await i3add(e);
+ i3pets();i3ui();await i3hero().catch(()=>{})}
 function drawIsle(){const el=$('#isle');if(!el)return;
  if(!save.stars.every(x=>x>0)){el.innerHTML=`<h3 class="sub">내 섬</h3><p class="goal">보물섬까지 클리어하면 나만의 섬을 꾸밀 수 있어요!</p>`;return}
  if(save.isl.some(Boolean)){save.isl.forEach(id=>{save.spent-=OLDP[id]||0});save.isl=[];store()}
- el.innerHTML=`<h3 class="sub">내 섬 꾸미기 · 🪙 ${coins()}</h3><p class="goal" style="margin:0 0 8px">3D 섬에 야자수, 오두막, 대포, 보물상자 같은 물건을 마음대로 놓고, 내 해적이 섬을 걸어 다니게 해 보세요. 화면을 끌면 섬을 빙 둘러볼 수 있어요. 지금 놓은 물건은 ${save.i3.length}개예요.</p>${petsRow()}<div class="btns" style="justify-content:flex-start"><button class="go" id="i3open">🏝️ 내 섬 꾸미러 가기</button><button class="go" id="toS2">가능성 문제로 가기 →</button></div>`;
- $('#i3open').onclick=openIsle3D;$('#toS2').onclick=()=>$('#s2').scrollIntoView({behavior:'smooth'})}
+ el.innerHTML=`<h3 class="sub">내 섬 꾸미기 · 🪙 ${coins()}</h3><p class="goal" style="margin:0 0 8px">3D 섬에 야자수, 오두막, 대포, 보물상자 같은 물건을 마음대로 놓고, 내 해적이 섬을 걸어 다니게 해 보세요. 화면을 끌면 섬을 빙 둘러볼 수 있어요. 지금 놓은 물건은 ${save.i3.length}개예요.</p>${petsRow()}<div class="btns" style="justify-content:flex-start"><button class="go" id="i3open">🏝️ 내 섬 꾸미러 가기</button>${FBCFG?'<button class="go" id="i3grp">👥 모둠 섬 함께 꾸미기</button>':''}<button class="go" id="toS2">가능성 문제로 가기 →</button></div>`;
+ $('#i3open').onclick=()=>openIsle3D();const gb=$('#i3grp');if(gb)gb.onclick=i3group;$('#toS2').onclick=()=>$('#s2').scrollIntoView({behavior:'smooth'})}
 
 /* ---------- 동물 키우기 ---------- */
 const ANI=[{id:'parrot',icon:'🦜',name:'앵무새'},{id:'monkey',icon:'🐒',name:'원숭이'},{id:'crab',icon:'🦀',name:'게'},{id:'turtle',icon:'🐢',name:'거북이'},{id:'octo',icon:'🐙',name:'문어'},{id:'dolphin',icon:'🐬',name:'돌고래'}];
@@ -472,7 +487,7 @@ function drawMap(){
 /* ---------- 선실: 캐릭터와 아이템 고르기 ---------- */
 function drawCabin(){
   const el=$('#cabin');if(!el)return;
-  el.innerHTML=`<div class="cabtop"><div class="pvbox"><canvas id="pv" aria-label="선택한 캐릭터 미리보기"></canvas>${cosOverlay()}<span id="pvname"></span></div><div><h2>선실 · 내 해적 고르기</h2>
+  el.innerHTML=`<div class="cabtop"><div class="pvbox"><canvas id="pv" aria-label="선택한 캐릭터 미리보기"></canvas><span id="pvname"></span></div><div><h2>선실 · 내 해적 고르기</h2>
    <p class="goal" style="margin:4px 0 10px">캐릭터는 마음대로 골라요. 섬을 통과하면 보물상자에서 아이템이 무작위로 나와요. 아이템은 하나만 장착할 수 있어요.</p>
    <p class="goal">지금 장비: <b>${skinOf(save.skin).name}</b>${save.item?' + '+ITEMS.find(t=>t.id===save.item).icon+' '+ITEMS.find(t=>t.id===save.item).name:' (아이템 없음)'}</p></div></div>
    <h3 class="sub">캐릭터</h3><div class="grid">${SKINS.map(k=>{const own=true,on=save.skin===k.id;
@@ -481,8 +496,6 @@ function drawCabin(){
    <h3 class="sub">아이템</h3><div class="grid">${ITEMS.map(t=>{const own=save.items.includes(t.id),on=save.item===t.id;
      return `<button class="card ${on?'on':''}" data-item="${t.id}" ${own?'':'disabled'}><div class="face itemface">${own?t.icon:'?'}</div>
      <b>${own?t.name:'???'}</b><small>${own?t.desc:'보물상자에서 얻을 수 있어요'}</small>${on?'<em>장착 중 · 누르면 해제</em>':''}</button>`}).join('')}</div>`;
-  el.insertAdjacentHTML('beforeend',shopHTML());
-  el.querySelectorAll('[data-cos]').forEach(b=>b.onclick=()=>buyCos(b.dataset.cos));
   pvAttach();
 }
 /* 선실 미리보기 (작은 3D 화면) */
