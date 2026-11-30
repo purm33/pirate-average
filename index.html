@@ -418,7 +418,7 @@ const LIB={};
 const loader=new GLTFLoader();
 /* 보안 규칙 때문에 data: 주소를 쓸 수 없어서, 모델(JSON)을 페이지 안에서 GLB로 바꿔 읽어요 */
 async function loadModel(n){
-  const json=await (await fetch(`models/${n}.json`)).json();
+  let r=await fetch(`models/${n}.json`);if(!r.ok)r=await fetch(`${n}.json`);const json=await r.json();
   const bins=json.buffers.map(b=>{const s=atob(b.uri.slice(b.uri.indexOf(',')+1));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u});
   let total=0;const offs=bins.map(b=>{const o=total;total=(total+b.length+3)&~3;return o});
   const bin=new Uint8Array(total);bins.forEach((b,i)=>bin.set(b,offs[i]));
