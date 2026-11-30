@@ -433,8 +433,9 @@ async function openIsle3D(g){$('#i3').style.display='block';i3init();
 function drawIsle(){const el=$('#isle');if(!el)return;
  if(!save.stars.every(x=>x>0)){el.innerHTML=`<h3 class="sub">내 섬</h3><p class="goal">보물섬까지 클리어하면 나만의 섬을 꾸밀 수 있어요!</p>`;return}
  if(save.isl.some(Boolean)){save.isl.forEach(id=>{save.spent-=OLDP[id]||0});save.isl=[];store()}
- el.innerHTML=`<h3 class="sub">내 섬 꾸미기 · 🪙 ${coins()}</h3><p class="goal" style="margin:0 0 8px">3D 섬에 야자수, 오두막, 대포, 보물상자 같은 물건을 마음대로 놓고, 내 해적이 섬을 걸어 다니게 해 보세요. 화면을 끌면 섬을 빙 둘러볼 수 있어요. 지금 놓은 물건은 ${save.i3.length}개예요.</p>${petsRow()}<div class="btns" style="justify-content:flex-start"><button class="go" id="i3open">🏝️ 내 섬 꾸미러 가기</button>${FBCFG?'<button class="go" id="i3grp">👥 모둠 섬 함께 꾸미기</button>':''}<button class="go" id="toS2">가능성 문제로 가기 →</button></div>`;
- $('#i3open').onclick=()=>openIsle3D();const gb=$('#i3grp');if(gb)gb.onclick=i3group;$('#toS2').onclick=()=>$('#s2').scrollIntoView({behavior:'smooth'})}
+ if(save.i3.length){save.i3.forEach(e=>{const t=I3IT.find(x=>x.id===e.id);if(t)save.spent-=t.price});save.i3=[];store()}
+ el.innerHTML=`<h3 class="sub">모둠 섬 꾸미기</h3><p class="goal" style="margin:0 0 8px">우리 모둠 친구들과 같은 3D 섬을 함께 꾸며요. 야자수, 오두막, 대포, 보물상자 같은 물건을 무료로 놓을 수 있고, 친구가 놓은 물건도 바로 보여요. 먼저 사이좋게 꾸미는 약속을 읽고 입장해요.</p>${petsRow()}<div class="btns" style="justify-content:flex-start"><button class="go" id="i3grp">👥 모둠 섬 함께 꾸미기</button><button class="go" id="toS2">가능성 문제로 가기 →</button></div>`;
+ $('#i3grp').onclick=i3group;$('#toS2').onclick=()=>$('#s2').scrollIntoView({behavior:'smooth'})}
 
 /* ---------- 동물 키우기 ---------- */
 const ANI=[{id:'parrot',icon:'🦜',name:'앵무새'},{id:'monkey',icon:'🐒',name:'원숭이'},{id:'crab',icon:'🦀',name:'게'},{id:'turtle',icon:'🐢',name:'거북이'},{id:'octo',icon:'🐙',name:'문어'},{id:'dolphin',icon:'🐬',name:'돌고래'}];
