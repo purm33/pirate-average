@@ -123,6 +123,7 @@ td.q{color:var(--flag);font-family:Jua;font-size:22px}
 @media(prefers-reduced-motion:reduce){.warn.show{animation:none}}
 @media(max-width:600px){.qtext{font-size:16px}table{font-size:14px}th,td{padding:5px 2px}.joy{width:110px;height:110px}.jbtn{width:90px;height:90px}.help{display:none}.chip{font-size:16px}}
 .pvbox{position:relative}.cos{position:absolute;font-size:34px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.isle{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:480px;margin:10px 0;padding:12px;border-radius:44px;background:#f3d98b;border:6px solid #7ec0e0}.isle button{aspect-ratio:1;font-size:clamp(20px,5vw,32px);line-height:1;padding:0;background:#7fc66a;border:2px solid #fff6;border-radius:10px;box-shadow:none;min-height:0}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -142,6 +143,9 @@ td.q{color:var(--flag);font-family:Jua;font-size:22px}
       섬과 부두를 뛰어 건너고, 끊어진 부두 앞 <b>?</b> 해골 표지판에서 평균 문제를 풀면 부두가 이어져요. 바다에 빠지거나 뒤쫓는 문어 다리에 잡히면 하트가 줄어요!
       다섯 섬을 지나 보물상자를 차지하고 별 15개에 도전!
       <button class="reset" id="reset">기록 지우고 처음부터</button></p>
+    <section class="cabin" id="isle"></section>
+    <section class="cabin" id="s2"></section>
+    <section class="cabin" id="pets"></section>
     <section class="cabin" id="cabin"></section>
     <p class="credit">3D 모델: Quaternius “Pirate Kit” (CC0)</p>
   </section>
@@ -217,7 +221,7 @@ const ITEMS=[
 let save={stars:[0,0,0,0,0],alt:[0,0,0,0,0]};
 try{const s=JSON.parse(localStorage.getItem('avgPirate'));if(s&&s.stars)save=s}catch(e){}
 save.bonus=save.bonus||0;save.skins=save.skins||['captain','anne','henry'];save.items=save.items||[];save.skin=save.skin||'captain';save.item=save.item||'';
-save.spent=save.spent||0;save.cos=save.cos||[];save.on=save.on||{};
+save.spent=save.spent||0;save.s2=save.s2||[0,0,0,0];save.isl=save.isl||[];save.eggs=save.eggs||0;save.pets=save.pets||[];save.s2e=save.s2e||[0,0,0,0];save.cos=save.cos||[];save.on=save.on||{};
 const store=()=>{try{localStorage.setItem('avgPirate',JSON.stringify(save))}catch(e){}};
 const COS=[
  {id:'hat1',slot:'hat',name:'삼각 모자',icon:'🎩',price:150},
@@ -238,7 +242,7 @@ function buyCos(id){const c=COS.find(x=>x.id===id);if(!c)return;
  if(save.cos.includes(id))save.on[c.slot]=save.on[c.slot]===id?'':id;
  else if(coins()>=c.price){save.spent+=c.price;save.cos.push(id);save.on[c.slot]=id}
  else return;
- store();const a=$('#pAlt');if(a)a.textContent=`🪙 ${coins()}`;drawCabin()}
+ store();const a=$('#pAlt');if(a)a.textContent=`🪙 ${coins()}`;drawCabin();drawIsle()}
 
 /* ---------- 문제 만들기 ---------- */
 function makeData(n,avg,sp,lo,hi){
@@ -319,6 +323,65 @@ function genCompare(){
 }
 
 
+
+/* ---------- 2단계: 가능성 해적단 ---------- */
+const WORDS=['불가능하다','일어나기 어렵다','반반이다','일어날 것 같다','확실하다'];
+const s2sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const s2bag=(b,r)=>`<span style="letter-spacing:2px">${'🔵'.repeat(b)}${'🔴'.repeat(r)}</span>`;
+function s2q1(){return s2sh([[0,3,0],[1,3,1],[1,1,2],[3,1,3],[3,0,4]]).slice(0,4).map(([b,r,a])=>({q:`주머니에 ${s2bag(b,r)}<br>눈을 감고 하나를 꺼낼 때 <b>파란 구슬</b>이 나올 가능성은?`,o:WORDS,a,w:`파란 구슬 ${b}개, 빨간 구슬 ${r}개가 들어 있어요.`}))}
+function s2q2(){return s2sh([[[3,1],[1,3]],[[2,2],[1,3]],[[1,2],[2,1]],[[2,2],[3,3]],[[0,3],[1,3]],[[4,1],[3,2]]]).slice(0,4).map(([A,B])=>{const x=A[0]*(B[0]+B[1]),y=B[0]*(A[0]+A[1]);return{q:`A ${s2bag(...A)}<br>B ${s2bag(...B)}<br>파란 구슬이 나올 가능성이 더 높은 주머니는?`,o:['A 주머니','B 주머니','같아요'],a:x>y?0:x<y?1:2,w:`A는 ${A[0]+A[1]}개 중 파랑 ${A[0]}개, B는 ${B[0]+B[1]}개 중 파랑 ${B[0]}개예요.`}})}
+function s2q3(){return s2sh([[0,4],[1,1],[4,0],[1,3],[3,1]]).slice(0,4).map(([b,r])=>({q:`주머니에 ${s2bag(b,r)}<br><b>파란 구슬</b>을 꺼낼 가능성을 수로 나타내면?`,o:['0','1/4','1/2','3/4','1'],a:[0,.25,.5,.75,1].indexOf(b/(b+r)),w:`전체 ${b+r}개 중 파랑이 ${b}개예요. 불가능하면 0, 확실하면 1이에요.`}))}
+function s2q4(){return[{q:'동전을 한 번 던질 때 <b>앞면</b>이 나올 가능성은?',o:['0','1/4','1/2','1'],a:2,w:'앞면과 뒷면이 나올 가능성이 같아서 반반, 즉 1/2이에요.'},
+ {q:'동전을 10번 던지면 앞면이 반드시 5번 나올까요?',o:['네, 반드시 5번이에요','아니요, 5번과 다를 수 있어요'],a:1,w:'가능성이 같아도 실제 횟수는 조금씩 달라질 수 있어요. 실험에서 직접 봤죠?'},
+ {q:'동전을 던지는 횟수를 아주 많이 늘리면 앞면이 나온 비율은?',o:['점점 1/2에 가까워져요','점점 0에 가까워져요','점점 1에 가까워져요'],a:0,w:'많이 던질수록 앞면 비율이 반반에 가까워져요.'}]}
+const S2=[{t:'가능성을 말로 표현해요',d:'불가능하다부터 확실하다까지',mk:s2q1},{t:'가능성을 비교해요',d:'어느 주머니가 더 가능성이 높을까?',mk:s2q2},{t:'가능성을 수로 나타내요',d:'0, 1/2, 1로 표현해요',mk:s2q3},{t:'여러 번 던져 볼까요',d:'동전 던지기 실험',mk:s2q4}];
+let S2G={};
+function drawStage2(){const el=$('#s2');if(!el)return;const open=save.stars.every(x=>x>0);
+ el.innerHTML=`<h3 class="sub">2단계 · 가능성 해적단</h3>`+(open?`<div class="camps">${S2.map((m,i)=>`<button class="camp" data-s2="${i}"><small>${i+5}차시</small><h3>${m.t}</h3><small>${m.d}</small><span class="stars">${save.s2[i]}/4 정답</span></button>`).join('')}</div>`:`<p class="goal">1단계 다섯 섬의 보물을 모두 찾으면 열려요!</p>`);
+ el.querySelectorAll('[data-s2]').forEach(b=>b.onclick=()=>s2open(+b.dataset.s2))}
+function s2box(h){$('#ovBox').innerHTML=h;$('#ov').classList.add('show')}
+function s2open(i){S2G={i,qs:S2[i].mk(),n:0,ok:0};i===3?s2lab():s2ask()}
+function s2lab(){s2box(`<h2>동전 던지기 실험</h2><p>동전을 던져서 앞면이 몇 번 나오는지 살펴보세요.</p><p id="lab" style="font-size:20px">아직 던지지 않았어요</p><div class="btns"><button class="go" data-n="10">10번 던지기</button><button class="go" data-n="100">100번 던지기</button></div><div class="btns" style="margin-top:10px"><button class="go" id="s2n">문제 풀기</button></div>`);
+ document.querySelectorAll('#ovBox [data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;let h=0;for(let k=0;k<n;k++)if(Math.random()<.5)h++;$('#lab').innerHTML=`${n}번 중 앞면 <b>${h}번</b>, 뒷면 <b>${n-h}번</b> (앞면 ${Math.round(h/n*100)}%)`});$('#s2n').onclick=s2ask}
+function s2ask(){const q=S2G.qs[S2G.n];s2box(`<h2>${S2[S2G.i].t} · ${S2G.n+1}/${S2G.qs.length}</h2><p style="font-size:22px">${q.q}</p><div class="btns">${q.o.map((o,k)=>`<button class="go" data-k="${k}">${o}</button>`).join('')}</div>`);
+ document.querySelectorAll('#ovBox [data-k]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.k===q.a;if(ok)S2G.ok++;
+  s2box(`<h2>${ok?'정답이에요!':'아쉬워요'}</h2><p>${q.q}</p><p><b>정답: ${q.o[q.a]}</b></p><p>${q.w}</p><div class="btns"><button class="go" id="s2n">${S2G.n+1<S2G.qs.length?'다음 문제':'결과 보기'}</button></div>`);
+  $('#s2n').onclick=()=>{S2G.n++;S2G.n<S2G.qs.length?s2ask():s2end()}})}
+function s2end(){const best=save.s2[S2G.i],gain=Math.max(0,S2G.ok-best)*25;if(S2G.ok>best)save.s2[S2G.i]=S2G.ok;let egg=0;if(S2G.ok>=3&&!save.s2e[S2G.i]){save.s2e[S2G.i]=1;save.eggs++;egg=1}save.bonus+=gain;store();
+ s2box(`<h2>${S2G.ok}/${S2G.qs.length} 정답!</h2><p>${gain?`금화 ${gain}개를 얻었어요!`:'이전보다 많이 맞히면 금화를 더 얻어요.'}</p>${egg?'<p>🥚 알을 1개 얻었어요! 아래 “내 섬 친구들”에서 부화시켜 보세요.</p>':''}<div class="btns"><button class="go" id="s2n">지도로 돌아가기</button></div>`);
+ $('#s2n').onclick=()=>{$('#ov').classList.remove('show');drawMap()}}
+
+
+/* ---------- 내 섬 꾸미기 ---------- */
+const ISL_IT=[{id:'hut',icon:'🏠',name:'오두막',price:200},{id:'tent',icon:'⛺',name:'텐트',price:100},{id:'palm',icon:'🌴',name:'야자수',price:60},{id:'fire',icon:'🔥',name:'모닥불',price:80},{id:'flag',icon:'🏴‍☠️',name:'해적 깃발',price:90},{id:'barrel',icon:'🛢️',name:'통',price:40},{id:'anchor',icon:'⚓',name:'닻',price:70},{id:'bag',icon:'💰',name:'보물 자루',price:150},{id:'rock',icon:'🪨',name:'바위',price:30},{id:'flower',icon:'🌺',name:'꽃',price:40}];
+let isleSel='palm';
+function drawIsle(){const el=$('#isle');if(!el)return;
+ if(!save.stars.every(x=>x>0)){el.innerHTML=`<h3 class="sub">내 섬</h3><p class="goal">보물섬까지 클리어하면 나만의 섬을 꾸밀 수 있어요!</p>`;return}
+ el.innerHTML=`<h3 class="sub">내 섬 꾸미기 · 🪙 ${coins()}</h3><p class="goal" style="margin:0 0 8px">아이템을 고르고 섬 칸을 눌러 놓아요. 놓은 아이템을 다시 누르면 치워지고 금화가 돌아와요.</p>
+ <div class="btns" style="justify-content:flex-start">${ISL_IT.map(t=>`<button class="card ${t.id===isleSel?'on':''}" data-it="${t.id}" style="width:92px"><div class="face itemface">${t.icon}</div><small>${t.name}<br>🪙 ${t.price}${coins()<t.price?'<br>금화 부족':''}</small></button>`).join('')}</div>
+ <div class="isle">${Array.from({length:24},(_,i)=>{const t=ISL_IT.find(x=>x.id===save.isl[i]);return `<button data-c="${i}" aria-label="${t?t.name:'빈 칸'}">${t?t.icon:''}</button>`}).join('')}</div>${petsRow()}<div class="btns" style="justify-content:flex-start"><button class="go" id="toS2">다 꾸몄어요! 가능성 문제로 가기 →</button></div>`;
+ el.querySelector('#toS2').onclick=()=>$('#s2').scrollIntoView({behavior:'smooth'});
+ el.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{isleSel=b.dataset.it;drawIsle()});
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,cur=ISL_IT.find(x=>x.id===save.isl[i]);
+  if(cur){save.spent-=cur.price;save.isl[i]=''}
+  else{const t=ISL_IT.find(x=>x.id===isleSel);if(!t||coins()<t.price)return;save.spent+=t.price;save.isl[i]=t.id}
+  store();const a=$('#pAlt');if(a)a.textContent=`🪙 ${coins()}`;drawIsle()})}
+
+
+/* ---------- 동물 키우기 ---------- */
+const ANI=[{id:'parrot',icon:'🦜',name:'앵무새'},{id:'monkey',icon:'🐒',name:'원숭이'},{id:'crab',icon:'🦀',name:'게'},{id:'turtle',icon:'🐢',name:'거북이'},{id:'octo',icon:'🐙',name:'문어'},{id:'dolphin',icon:'🐬',name:'돌고래'}];
+const LV=['아기','꼬마','다 큰'],petLv=p=>p.fed>=6?2:p.fed>=3?1:0;
+function petsRow(){return save.pets.length?`<p style="margin:4px 0;line-height:1.2">섬 친구들: ${save.pets.map(p=>`<span style="font-size:${22+petLv(p)*10}px">${ANI.find(a=>a.id===p.t).icon}</span>`).join(' ')}</p>`:''}
+function drawPets(){const el=$('#pets');if(!el)return;
+ if(!save.stars.every(x=>x>0)){el.innerHTML='';return}
+ el.innerHTML=`<h3 class="sub">내 섬 친구들 · 🥚 알 ${save.eggs}개 · 🪙 ${coins()}</h3><p class="goal" style="margin:0 0 8px">가능성 미션에서 3문제 이상 맞히면 알을 얻어요. 알을 부화시켜 동물을 키워 보세요. 먹이는 🪙 10이에요. (동물은 최대 8마리)</p>
+ <div class="btns" style="justify-content:flex-start"><button class="go" id="hatch" ${save.eggs>0&&save.pets.length<8?'':'disabled'}>🥚 알 부화시키기</button></div>
+ <div class="btns" style="justify-content:flex-start;margin-top:8px">${save.pets.length?save.pets.map((p,i)=>{const a=ANI.find(x=>x.id===p.t),l=petLv(p);return `<button class="card" data-pet="${i}" style="width:120px"><div style="font-size:${34+l*18}px;line-height:1.1">${a.icon}</div><b>${a.name}</b><small>${LV[l]} · ${l<2?`먹이 ${p.fed%3}/3`:'다 자랐어요'}</small><small>${l<2?(coins()<10?'금화 부족':'눌러서 먹이 주기'):'⭐ 완성!'}</small></button>`}).join(''):'<p class="goal">아직 동물이 없어요. 알을 얻어 보세요!</p>'}</div>`;
+ $('#hatch').onclick=()=>{if(save.eggs<1||save.pets.length>=8)return;const a=ANI[Math.floor(Math.random()*ANI.length)];save.eggs--;save.pets.push({t:a.id,fed:0});store();
+  s2box(`<h2>알이 부화했어요!</h2><div style="font-size:80px">${a.icon}</div><p><b>아기 ${a.name}</b>가 내 섬에 왔어요. 먹이를 주면 쑥쑥 자라요!</p><div class="btns"><button class="go" id="s2n">좋아요!</button></div>`);
+  $('#s2n').onclick=()=>{$('#ov').classList.remove('show');drawMap()}};
+ el.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{const p=save.pets[+b.dataset.pet];if(!p||petLv(p)>=2||coins()<10)return;save.spent+=10;p.fed++;store();const a=$('#pAlt');if(a)a.textContent=`🪙 ${coins()}`;drawPets();drawIsle()})}
+
 /* ---------- 보물 지도 ---------- */
 let ready=false;
 function drawMap(){
@@ -350,7 +413,7 @@ function drawMap(){
      <small>${i+1}번 섬 · ${s.name}${lock?' · 잠김':''}</small><h3>${s.title}</h3><small>${s.desc} · 부두 ${s.n}개</small>
      <span class="stars">${'★'.repeat(save.stars[i])}${'☆'.repeat(3-save.stars[i])}</span></button>`}).join('');
   $('#pStar').textContent=`⭐ ${sum(save.stars)} / 15`;
-  $('#pAlt').textContent=`🪙 ${coins()}`;drawCabin();
+  $('#pAlt').textContent=`🪙 ${coins()}`;drawCabin();drawStage2();drawIsle();drawPets();
 }
 
 /* ---------- 선실: 캐릭터와 아이템 고르기 ---------- */
@@ -1033,7 +1096,7 @@ $('#mute').onclick=e=>{SND.init();SND.toggle();muteLbl();e.currentTarget.blur()}
 let resetArm=false;
 $('#reset').onclick=e=>{
   if(!resetArm){resetArm=true;e.target.textContent='정말 지울까요? 한 번 더 누르세요';setTimeout(()=>{resetArm=false;e.target.textContent='기록 지우고 처음부터'},3000);return}
-  save={stars:[0,0,0,0,0],alt:[0,0,0,0,0],bonus:0,spent:0,cos:[],on:{},skins:['captain','anne','henry'],items:[],skin:'captain',item:''};store();resetArm=false;e.target.textContent='기록 지우고 처음부터';drawMap();
+  save={stars:[0,0,0,0,0],alt:[0,0,0,0,0],bonus:0,spent:0,cos:[],on:{},s2:[0,0,0,0],isl:[],eggs:0,pets:[],s2e:[0,0,0,0],skins:['captain','anne','henry'],items:[],skin:'captain',item:''};store();resetArm=false;e.target.textContent='기록 지우고 처음부터';drawMap();
 };
 drawMap();
 }
