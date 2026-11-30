@@ -141,7 +141,7 @@ td.q{color:var(--flag);font-family:Jua;font-size:22px}
     <div class="camps" id="camps"></div>
     <p class="goal">조종: <span class="keys">←↑↓→</span> 또는 <span class="keys">WASD</span> 이동, <span class="keys">스페이스</span> 점프 (터치 화면은 왼쪽 조이스틱과 점프 버튼).
       섬과 부두를 뛰어 건너고, 끊어진 부두 앞 <b>?</b> 해골 표지판에서 평균 문제를 풀면 부두가 이어져요. 바다에 빠지거나 뒤쫓는 문어 다리에 잡히면 하트가 줄어요!
-      다섯 섬을 지나 보물상자를 차지하고 별 15개에 도전!
+      다섯 섬을 지나 보물상자를 차지하고 별 15개에 도전! 5번 섬을 깨면 2단계 가능성 문제가 열리고, 더 도전하고 싶은 친구는 심화 6·7번 섬에 갈 수 있어요.
       <button class="reset" id="reset">기록 지우고 처음부터</button></p>
     <section class="cabin" id="s2"></section>
     <section class="cabin" id="cabin"></section>
@@ -193,8 +193,11 @@ const STAGES=[
  {name:'야자수 섬',title:'평균 구하기',desc:'기록을 모두 더해 개수로 나누기',n:4,gen:()=>genAvg()},
  {name:'해골 섬',title:'숨은 기록 찾기',desc:'평균을 알 때 모르는 기록 하나',n:4,gen:()=>genMissing()},
  {name:'대포 섬',title:'목표 점수 작전',desc:'목표 평균에 닿으려면 몇 점?',n:4,gen:()=>genGoal()},
- {name:'보물섬',title:'어느 팀이 더 잘했나',desc:'사람 수가 달라도 평균으로 비교',n:5,gen:()=>genCompare()}
+ {name:'보물섬',title:'어느 팀이 더 잘했나',desc:'사람 수가 달라도 평균으로 비교',n:5,gen:()=>genCompare()},
+ {name:'안개 섬',title:'심화① 평균 다시 계산',desc:'새 친구가 오거나 잘못 적은 기록을 고쳐요',n:4,gen:()=>genAdv1(),adv:true},
+ {name:'폭풍 섬',title:'심화② 모둠 합치기',desc:'두 모둠을 합친 평균, 남은 경기의 목표',n:4,gen:()=>genAdv2(),adv:true}
 ];
+const ADV=[[762,105],[762,335]];
 const ISL=[[110,300],[245,215],[400,290],[540,180],[680,250]];
 const CTX=[
  {what:'줄넘기 기록',unit:'회',lab:i=>`${i+1}회`,lo:10,hi:30,sp:5},
@@ -219,6 +222,8 @@ const ITEMS=[
  {id:'sail',name:'바람 돛',desc:'더 빨리 달릴 수 있어요',icon:'⛵'}];
 let save={stars:[0,0,0,0,0],alt:[0,0,0,0,0]};
 try{const s=JSON.parse(localStorage.getItem('avgPirate'));if(s&&s.stars)save=s}catch(e){}
+while(save.stars.length<7)save.stars.push(0);while(save.alt.length<7)save.alt.push(0);
+const main5=()=>save.stars.slice(0,5);
 save.bonus=save.bonus||0;save.skins=save.skins||['captain','anne','henry'];save.items=save.items||[];save.skin=save.skin||'captain';save.item=save.item||'';
 save.spent=save.spent||0;save.s2=save.s2||[0,0,0,0];save.isl=save.isl||[];save.eggs=save.eggs||0;save.i3=save.i3||[];save.pets=save.pets||[];save.s2e=save.s2e||[0,0,0,0];save.cos=save.cos||[];save.on=save.on||{};
 const store=()=>{try{localStorage.setItem('avgPirate',JSON.stringify(save))}catch(e){}};
@@ -324,6 +329,44 @@ function genCompare(){
 
 
 
+/* ---------- 심화 문제 (6·7번 섬) ---------- */
+function genAdv1(){
+  const c=pick(CTX);
+  if(Math.random()<.5){
+    const c=pick([{what:'줄넘기 기록',unit:'회',lo:10,hi:30},{what:'훌라후프 돌린 횟수',unit:'회',lo:10,hi:25},{what:'하루에 읽은 책 쪽수',unit:'쪽',lo:6,hi:15},{what:'모은 딱지 수',unit:'장',lo:8,hi:20}]);
+    for(;;){const n=ri(3,4),A=ri(c.lo,c.hi),B=A+pick([-2,-1,1,2,3]),x=B*(n+1)-A*n;
+      if(x<1||x>c.hi+15)continue;
+      return {type:'num',unit:c.unit,answer:B,
+       html:`<p class="qtext">모둠 친구 ${n}명의 ${c.what} <b>평균은 ${A}${c.unit}</b>예요. 새 친구가 들어왔는데, 새 친구의 기록은 <b>${x}${c.unit}</b>예요. 이제 ${n+1}명의 평균은 몇 ${c.unit}일까요?</p>`,
+       hint:`먼저 ${n}명의 합을 구해요: ${A} × ${n}. 여기에 새 친구 기록을 더하고 ${n+1}(으)로 나눠요.`,
+       explain:`${n}명의 합 = ${A} × ${n} = ${A*n}<br>${n+1}명의 합 = ${A*n} + ${x} = ${A*n+x}<br>${A*n+x} ÷ ${n+1} = <b>${B}${c.unit}</b>`};}
+  }
+  for(;;){const n=4,A=ri(c.lo,c.hi),v=makeData(n,A,c.sp,2,999),k=ri(0,n-1),d=n*pick([-2,-1,1,2]),w=v[k]+d;
+    if(w<1)continue;
+    const W=A+d/n,bad=v.slice();bad[k]=w;
+    return {type:'num',unit:c.unit,answer:A,
+     html:`<p class="qtext">${c.what}의 평균을 구했더니 <b>${W}${c.unit}</b>가 나왔어요. 그런데 표에 실수가 있었대요!<br>실수: ${c.lab(k)} 기록 <b>${v[k]}</b> → <b>${w}</b> (잘못 적음)<br>바른 평균은 몇 ${c.unit}일까요?</p>${table(bad.map((_,i)=>c.lab(i)),bad,c.unit+' (잘못 적은 표)')}`,
+     hint:`잘못된 합은 ${W} × ${n}이에요. 잘못 적은 만큼(${w}와 ${v[k]}의 차이)을 고쳐서 바른 합을 구해요.`,
+     explain:`잘못된 합 = ${W} × ${n} = ${W*n}<br>바른 합 = ${W*n} ${d>0?'−':'+'} ${Math.abs(d)} = ${A*n}<br>${A*n} ÷ ${n} = <b>${A}${c.unit}</b>`};}
+}
+function genAdv2(){
+  if(Math.random()<.5){
+    const game=pick([['투호 던지기','개'],['고리 던지기','개'],['제기차기','회'],['줄넘기','회']]);
+    for(;;){const n1=ri(2,4),n2=ri(2,4),a=ri(5,15),b=ri(5,15);if(a===b||(a*n1+b*n2)%(n1+n2))continue;
+      const C=(a*n1+b*n2)/(n1+n2);
+      return {type:'num',unit:game[1],answer:C,
+       html:`<p class="qtext">${game[0]} 기록이에요. 하늘팀 <b>${n1}명의 평균은 ${a}${game[1]}</b>, 바다팀 <b>${n2}명의 평균은 ${b}${game[1]}</b>예요. 두 팀 ${n1+n2}명을 합친 평균은 몇 ${game[1]}일까요?</p>`,
+       hint:`팀마다 합을 구해요(평균 × 사람 수). 두 합을 더해서 전체 사람 수 ${n1+n2}(으)로 나눠요. 평균끼리 더해서 2로 나누면 안 돼요!`,
+       explain:`하늘팀 합 = ${a} × ${n1} = ${a*n1}, 바다팀 합 = ${b} × ${n2} = ${b*n2}<br>(${a*n1} + ${b*n2}) ÷ ${n1+n2} = ${a*n1+b*n2} ÷ ${n1+n2} = <b>${C}${game[1]}</b>`};}
+  }
+  for(;;){const done=3,left=2,tot=5,P=ri(10,20),T=P+pick([1,2,3]),need=(T*tot-P*done)/left;
+    if(!Number.isInteger(need)||need>40)continue;
+    return {type:'num',unit:'골',answer:need,
+     html:`<p class="qtext">축구 슛 연습을 ${tot}번 하기로 했어요. 지금까지 ${done}번의 <b>평균이 ${P}골</b>이에요. 남은 ${left}번의 평균이 몇 골이어야 ${tot}번 전체 평균이 <b>${T}골</b>이 될까요?</p>`,
+     hint:`${tot}번 전체의 목표 합은 ${T} × ${tot}, 지금까지의 합은 ${P} × ${done}이에요. 남은 합을 ${left}(으)로 나눠요.`,
+     explain:`목표 합 = ${T} × ${tot} = ${T*tot}<br>지금까지 합 = ${P} × ${done} = ${P*done}<br>남은 합 = ${T*tot-P*done}, 남은 ${left}번의 평균 = ${T*tot-P*done} ÷ ${left} = <b>${need}골</b>`};}
+}
+
 /* ---------- 2단계: 가능성 해적단 ---------- */
 const WORDS=['불가능하다','일어나기 어렵다','반반이다','일어날 것 같다','확실하다'];
 const s2sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
@@ -336,7 +379,7 @@ function s2q4(){return[{q:'동전을 한 번 던질 때 <b>앞면</b>이 나올 
  {q:'동전을 던지는 횟수를 아주 많이 늘리면 앞면이 나온 비율은?',o:['점점 1/2에 가까워져요','점점 0에 가까워져요','점점 1에 가까워져요'],a:0,w:'많이 던질수록 앞면 비율이 반반에 가까워져요.'}]}
 const S2=[{t:'가능성을 말로 표현해요',d:'불가능하다부터 확실하다까지',mk:s2q1},{t:'가능성을 비교해요',d:'어느 주머니가 더 가능성이 높을까?',mk:s2q2},{t:'가능성을 수로 나타내요',d:'0, 1/2, 1로 표현해요',mk:s2q3},{t:'여러 번 던져 볼까요',d:'동전 던지기 실험',mk:s2q4}];
 let S2G={};
-function drawStage2(){const el=$('#s2');if(!el)return;const open=save.stars.every(x=>x>0);
+function drawStage2(){const el=$('#s2');if(!el)return;const open=main5().every(x=>x>0);
  el.innerHTML=`<h3 class="sub">2단계 · 가능성 해적단</h3>`+(open?`<div class="camps">${S2.map((m,i)=>`<button class="camp" data-s2="${i}"><small>${i+5}차시</small><h3>${m.t}</h3><small>${m.d}</small><span class="stars">${save.s2[i]}/4 정답</span></button>`).join('')}</div>`:`<p class="goal">1단계 다섯 섬의 보물을 모두 찾으면 열려요!</p>`);
  el.querySelectorAll('[data-s2]').forEach(b=>b.onclick=()=>s2open(+b.dataset.s2))}
 function s2box(h){$('#ovBox').innerHTML=h;$('#ov').classList.add('show')}
@@ -358,7 +401,7 @@ function drawPets(){}
 /* ---------- 보물 지도 ---------- */
 let ready=false;
 function drawMap(){
-  const cleared=save.stars.filter(x=>x>0).length,cur=Math.min(cleared,4);
+  const cleared=main5().filter(x=>x>0).length,cur=Math.min(cleared,4);
   const [sx,sy]=ISL[cur];
   const isl=(x,y,i)=>{const done=save.stars[i]>0,now=i===cur&&cleared<5;return `<g>
     <ellipse cx="${x}" cy="${y+8}" rx="62" ry="30" fill="#ffffff" opacity=".35"/>
@@ -373,7 +416,13 @@ function drawMap(){
    <polyline points="${ISL.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#5a3418" stroke-width="4" stroke-dasharray="3 11" stroke-linecap="round"/>
    ${ISL.map(([x,y],i)=>isl(x,y,i)).join('')}
    <path d="M${ISL[4][0]+12} ${ISL[4][1]-6} l20 20 m0 -20 l-20 20" stroke="#d93a2b" stroke-width="7" stroke-linecap="round"/>
-   <g transform="translate(745 62)"><circle r="34" fill="#fffaf0" opacity=".85"/><path d="M0 -28 L7 0 L0 28 L-7 0Z" fill="#d93a2b"/><text y="-36" text-anchor="middle" font-family="Jua" font-size="16" fill="#5a3418">N</text></g>
+   ${save.stars[4]>0?ADV.map(([x,y],k)=>{const i=5+k,open=k===0||save.stars[5]>0,done=save.stars[i]>0,[px,py]=k===0?ISL[4]:ADV[0];return `<g>
+     <path d="M${px} ${py} L${x} ${y}" stroke="#7b3fa0" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round" fill="none"/>
+     <ellipse cx="${x}" cy="${y}" rx="34" ry="17" fill="${open?'#e8d3f3':'#c9bfd0'}" stroke="#7b3fa0" stroke-width="3"/>
+     <circle cx="${x}" cy="${y}" r="13" fill="${done?'#1c9c5a':open?'#7b3fa0':'#fffaf0'}" stroke="#5a3418" stroke-width="3"/>
+     <text x="${x}" y="${y+6}" text-anchor="middle" font-family="Jua" font-size="15" fill="${done||open?'#fff':'#5a3418'}">${i+1}</text>
+     <text x="${x}" y="${y-22}" text-anchor="middle" font-family="Jua" font-size="14" fill="#fff">심화</text></g>`}).join(''):''}
+   <g transform="translate(55 60)"><circle r="34" fill="#fffaf0" opacity=".85"/><path d="M0 -28 L7 0 L0 28 L-7 0Z" fill="#d93a2b"/><text y="-36" text-anchor="middle" font-family="Jua" font-size="16" fill="#5a3418">N</text></g>
    <g transform="translate(${sx-40},${sy-60})">
      <path d="M-22 22 h44 l-8 12 h-28z" fill="#8a5a32"/><rect x="-2" y="-14" width="4" height="36" fill="#5a3418"/>
      <path d="M2 -12 q18 10 0 30z" fill="#fffaf0"/><path d="M-2 -14 h-14 v9 h14z" fill="#2b1d12"/>
@@ -381,11 +430,11 @@ function drawMap(){
    ${cleared>=5?`<text x="${ISL[4][0]}" y="${ISL[4][1]+62}" text-anchor="middle" font-family="Jua" font-size="22" fill="#fff">보물 획득!</text>`:''}
   </svg>`;
   $('#camps').innerHTML=STAGES.map((s,i)=>{
-    const lock=i>cleared,now=i===cleared;
+    const lock=s.adv?!(save.stars[i-1]>0):i>cleared,now=!s.adv&&i===cleared;
     return `<button class="camp ${lock?'lock':''} ${now?'now':''}" data-i="${i}" ${lock||!ready?'disabled':''}>
-     <small>${i+1}번 섬 · ${s.name}${lock?' · 잠김':''}</small><h3>${s.title}</h3><small>${s.desc} · 부두 ${s.n}개</small>
+     <small>${s.adv?'<b style="color:#7b3fa0">심화 · 선택</b> ':''}${i+1}번 섬 · ${s.name}${lock?(s.adv?' · '+i+'번 섬을 깨면 열려요':' · 잠김'):''}</small><h3>${s.title}</h3><small>${s.desc} · 부두 ${s.n}개</small>
      <span class="stars">${'★'.repeat(save.stars[i])}${'☆'.repeat(3-save.stars[i])}</span></button>`}).join('');
-  $('#pStar').textContent=`⭐ ${sum(save.stars)} / 15`;
+  $('#pStar').textContent=`⭐ ${sum(main5())} / 15${sum(save.stars.slice(5))?` · 심화 ★${sum(save.stars.slice(5))}`:''}`;
   $('#pAlt').textContent=`🪙 ${coins()}`;drawCabin();drawStage2();drawIsle();drawPets();
 }
 
@@ -567,9 +616,9 @@ function buildLevel(si,n){
   let z=0,y=.4,x=0;
   const add=(len,kind='isl',w=6.4)=>{const p={x,y,z0:z,z1:z-len,w,kind};plats.push(p);z-=len;return p};
   add(14);
-  const gapMax=2.7+si*.22;
+  const gapMax=2.7+Math.min(si,4)*.22;
   // 섬마다 다른 장애물: [뗏목, 상어 징검다리, 무너지는 부두] 확률
-  const F=[[0,0,0],[.55,0,0],[.15,0,.5],[.2,0,.25],[.15,.4,.15]][si];
+  const F=[[0,0,0],[.55,0,0],[.15,0,.5],[.2,0,.25],[.15,.4,.15],[.25,.15,.3],[.2,.3,.3]][si];
   for(let g=0;g<n;g++){
     const k=ri(2,3)+(si>=3?1:0);
     for(let j=0;j<k;j++){
@@ -592,7 +641,7 @@ function buildLevel(si,n){
       }
       if(gapF)y=Math.min(clamp(y+rf(-.3,.5),.2,.6),.6);
       const cr=!gapF&&Math.random()<F[2],dock=!cr&&Math.random()<.2+si*.08;
-      const p=cr?add(ri(3,4)*2.6,'crumble',DOCKW+.4):dock?add(rf(6,9),'dock',DOCKW+.4):add(rf(6,11)-si*.4);
+      const p=cr?add(ri(3,4)*2.6,'crumble',DOCKW+.4):dock?add(rf(6,9),'dock',DOCKW+.4):add(rf(6,11)-Math.min(si,4)*.4);
       if(Math.random()<.75)gems.push({x:p.x+rf(-1,1)*(p.w/2-.6),y:y+1.2,z:(p.z0+p.z1)/2});
     }
     z-=rf(1.6,gapMax);
@@ -750,11 +799,11 @@ async function startStage(i){
   const st=STAGES[i],L=buildLevel(i,st.n),pk=perks();
   G={i,st,L,pk,maxh:pk.maxh,hearts:pk.maxh,shield:pk.shield,alt:0,gems:0,combo:0,gate:0,mode:'run',t:0,shake:0,
      p:{x:0,y:L.plats[0].y+.1,z:-2,vx:0,vy:0,vz:0,ground:false,coy:0,jb:0,inv:0,face:Math.PI,air:1,on:null},
-     cp:{x:0,y:L.plats[0].y+.1,z:-2},av:20,avSpeed:[1.6,2.4,2.8,3.1,3.4][i],q:null,hitT:0,
+     cp:{x:0,y:L.plats[0].y+.1,z:-2},av:20,avSpeed:[1.6,2.4,2.8,3.1,3.4,3.4,3.6][i],q:null,hitT:0,
      cn:{t:2.5,list:[]},sl:{t:3,list:[]}};
   $('#vMap').classList.add('hide');$('#vPlay').classList.remove('hide');
   $('#hName').textContent=`${i+1}번 섬 · ${st.name}`;hud();
-  banner(['출항!','뗏목에 올라타요!','삐걱! 낡은 부두 조심','대포알을 피해요!','상어 등을 밟고 건너요!'][i],1600);
+  banner(['출항!','뗏목에 올라타요!','삐걱! 낡은 부두 조심','대포알을 피해요!','상어 등을 밟고 건너요!','심화! 안개 속 대포를 조심해요','심화! 폭풍 섬, 모든 장애물이 나와요'][i],1600);
   hero.visible=true;heroMixer.stopAllAction();heroCur='';play('Idle',0);heroMixer.update(0);SND.start();
   camera.position.set(0,5,6);resize();last=performance.now();
 }
@@ -830,7 +879,7 @@ function update(dt){
   for(const m of G.L.gems)if(!m.got&&Math.hypot(p.x-m.mesh.position.x,p.y+.8-m.y,p.z-m.mesh.position.z)<1.1){m.got=true;m.mesh.visible=false;G.gems++;G.alt+=5;hud();SND.coin()}
   if(p.y<WY-.3){SND.splash();hurt('풍덩! 바다에 빠졌어요 하트 −1');if(G.mode!=='over')respawn()}
   // 대포알 (4번 섬)
-  if(G.i===3){
+  if(G.i===3||G.i>=5){
     G.cn.t-=dt;
     if(G.cn.t<=0){G.cn.t=rf(1.4,2.1);
       const tx=p.x+p.vx*.7+rf(-1,1),tz=p.z+p.vz*.9-rf(0,2.5),ty=groundAt(tx,tz);
@@ -844,7 +893,7 @@ function update(dt){
     G.cn.list=G.cn.list.filter(c=>!c.done);
   }
   // 문어 다리 내려치기 (5번 섬)
-  if(G.i===4){
+  if(G.i===4||G.i===6){
     G.sl.t-=dt;
     if(G.sl.t<=0){G.sl.t=rf(3,4.5);
       const tz=p.z-rf(3.5,6),pl=G.L.plats.find(q=>tz<q.z0&&tz>q.z1&&q.kind!=='crumble');
@@ -985,9 +1034,9 @@ function finish(){
   SND.stop();SND.win();
   const stars=starsOf();
   save.stars[G.i]=Math.max(save.stars[G.i],stars);save.alt[G.i]=Math.max(save.alt[G.i],G.alt);store();
-  const top=G.i===4,boxes=stars===3?2:1;
-  ov(`<h2>${top?'💰 보물섬 정복!':G.st.name+' 통과!'}</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-   <p>잃은 하트 ${G.maxh-G.hearts}개 · 주운 금화 ${G.gems}개 · 금화 점수 ${G.alt}${top?'<br>평균 해적단이 전설의 보물을 손에 넣었어요!':''}${sum(save.stars)===15?'<br>별 15개, 완벽한 항해!':''}<br><small>하트를 하나도 안 잃으면 ★★★ · 1~2개 ★★ · 3개 이상 ★<br>★★★이면 보물상자 2개!</small></p>
+  const top=G.i===4,adv=!!G.st.adv,boxes=stars===3?2:1;
+  ov(`<h2>${top?'💰 보물섬 정복!':adv?'🌀 심화 '+G.st.name+' 통과!':G.st.name+' 통과!'}</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+   <p>잃은 하트 ${G.maxh-G.hearts}개 · 주운 금화 ${G.gems}개 · 금화 점수 ${G.alt}${top?'<br>평균 해적단이 전설의 보물을 손에 넣었어요!':''}${adv?'<br>어려운 심화 섬을 해냈어요. 진짜 평균 해적이에요!':''}${sum(main5())===15&&G.i<5?'<br>별 15개, 완벽한 항해!':''}<br><small>하트를 하나도 안 잃으면 ★★★ · 1~2개 ★★ · 3개 이상 ★<br>★★★이면 보물상자 2개!</small></p>
    <button class="go" id="ovChest">보물상자 열기 (${boxes}개)</button>`);
   $('#ovChest').onclick=()=>chest(boxes);$('#ovChest').focus();
 }
@@ -1067,7 +1116,7 @@ $('#mute').onclick=e=>{SND.init();SND.toggle();muteLbl();e.currentTarget.blur()}
 let resetArm=false;
 $('#reset').onclick=e=>{
   if(!resetArm){resetArm=true;e.target.textContent='정말 지울까요? 한 번 더 누르세요';setTimeout(()=>{resetArm=false;e.target.textContent='기록 지우고 처음부터'},3000);return}
-  save={stars:[0,0,0,0,0],alt:[0,0,0,0,0],bonus:0,spent:0,cos:[],on:{},s2:[0,0,0,0],isl:[],i3:[],eggs:0,pets:[],s2e:[0,0,0,0],skins:['captain','anne','henry'],items:[],skin:'captain',item:''};store();resetArm=false;e.target.textContent='기록 지우고 처음부터';drawMap();
+  save={stars:[0,0,0,0,0,0,0],alt:[0,0,0,0,0,0,0],bonus:0,spent:0,cos:[],on:{},s2:[0,0,0,0],isl:[],i3:[],eggs:0,pets:[],s2e:[0,0,0,0],skins:['captain','anne','henry'],items:[],skin:'captain',item:''};store();resetArm=false;e.target.textContent='기록 지우고 처음부터';drawMap();
 };
 drawMap();
 }
