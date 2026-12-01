@@ -416,7 +416,7 @@ function laneTex(txt,col='#fff6df'){
   const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
   g.fillStyle=col;g.beginPath();g.roundRect(8,8,496,240,30);g.fill();g.lineWidth=14;g.strokeStyle='#7a4a24';g.stroke();
   g.fillStyle='#2b1d12';g.textAlign='center';g.textBaseline='middle';
-  let fs=txt.length<=4?120:txt.length<=7?78:58;g.font=`${fs}px Jua, sans-serif`;
+  let fs=76;g.font=`${fs}px Jua, sans-serif`;
   const words=txt.split(' '),lines=[];let cur='';
   for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>450&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur);
   while(lines.some(l=>g.measureText(l).width>470)&&fs>34){fs-=6;g.font=`${fs}px Jua, sans-serif`}
@@ -451,10 +451,11 @@ async function sailStart(stops){
         const mat=new THREE.MeshBasicMaterial({map:laneTex(s.q.o[j]),side:THREE.DoubleSide});s.mats.push(mat);
         const bw=lw-.3,bo=new THREE.Mesh(new THREE.PlaneGeometry(bw,bw/2),mat);bo.position.set(x,WY+5+bw/4,gz);world.add(bo);
         const ln=new THREE.Mesh(new THREE.PlaneGeometry(lw-1.2,10),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.18,depthWrite:false}));ln.rotation.x=-Math.PI/2;ln.position.set(x,WY+.35,gz+5);world.add(ln)}
+      const beamY=WY+5+(lw-.3)/2+.35,ph=beamY-WY+.4;
       for(let j=0;j<=L;j++){const x=(j-L/2)*lw;
-        const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,6.6,8),M(j%2?0xffffff:0xd93a2b));post.position.set(x,WY+2.9,gz);post.castShadow=true;world.add(post);
+        const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,ph,8),M(j%2?0xffffff:0xd93a2b));post.position.set(x,WY-.4+ph/2,gz);post.castShadow=true;world.add(post);
         const fl=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.6,10),M(0x7a4a24));fl.position.set(x,WY,gz);world.add(fl)}
-      const beam=new THREE.Mesh(new THREE.BoxGeometry(L*lw+.6,.3,.3),MAT.woodD);beam.position.set(0,WY+6.2,gz);world.add(beam);
+      const beam=new THREE.Mesh(new THREE.BoxGeometry(L*lw+.6,.3,.3),MAT.woodD);beam.position.set(0,beamY,gz);world.add(beam);
       gates.push(s);z=gz;
     }
     // 다음 정류장까지: 암초·통·금화
