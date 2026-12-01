@@ -391,11 +391,23 @@ const s2sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const s2bag=(b,r)=>`<span style="letter-spacing:2px">${'🔵'.repeat(b)}${'🔴'.repeat(r)}</span>`;
 function s2q1(){return s2sh([[0,3,0],[1,3,1],[1,1,2],[3,1,3],[3,0,4]]).slice(0,4).map(([b,r,a])=>({q:`주머니에 ${s2bag(b,r)}<br>눈을 감고 하나를 꺼낼 때 <b>파란 구슬</b>이 나올 가능성은?`,o:WORDS,a,w:`파란 구슬 ${b}개, 빨간 구슬 ${r}개가 들어 있어요.`}))}
 function s2q2(){return s2sh([[[3,1],[1,3]],[[2,2],[1,3]],[[1,2],[2,1]],[[2,2],[3,3]],[[0,3],[1,3]],[[4,1],[3,2]]]).slice(0,4).map(([A,B])=>{const x=A[0]*(B[0]+B[1]),y=B[0]*(A[0]+A[1]);return{q:`A ${s2bag(...A)}<br>B ${s2bag(...B)}<br>파란 구슬이 나올 가능성이 더 높은 주머니는?`,o:['A 주머니','B 주머니','같아요'],a:x>y?0:x<y?1:2,w:`A는 ${A[0]+A[1]}개 중 파랑 ${A[0]}개, B는 ${B[0]+B[1]}개 중 파랑 ${B[0]}개예요.`}})}
-function s2q3(){return s2sh([[0,4],[1,1],[4,0],[1,3],[3,1]]).slice(0,4).map(([b,r])=>({q:`주머니에 ${s2bag(b,r)}<br><b>파란 구슬</b>을 꺼낼 가능성을 수로 나타내면?`,o:['0','1/4','1/2','3/4','1'],a:[0,.25,.5,.75,1].indexOf(b/(b+r)),w:`전체 ${b+r}개 중 파랑이 ${b}개예요. 불가능하면 0, 확실하면 1이에요.`}))}
-function s2q4(){return[{q:'동전을 한 번 던질 때 <b>앞면</b>이 나올 가능성은?',o:['0','1/4','1/2','1'],a:2,w:'앞면과 뒷면이 나올 가능성이 같아서 반반, 즉 1/2이에요.'},
- {q:'동전을 10번 던지면 앞면이 반드시 5번 나올까요?',o:['네, 반드시 5번이에요','아니요, 5번과 다를 수 있어요'],a:1,w:'가능성이 같아도 실제 횟수는 조금씩 달라질 수 있어요. 실험에서 직접 봤죠?'},
- {q:'동전을 던지는 횟수를 아주 많이 늘리면 앞면이 나온 비율은?',o:['점점 1/2에 가까워져요','점점 0에 가까워져요','점점 1에 가까워져요'],a:0,w:'많이 던질수록 앞면 비율이 반반에 가까워져요.'}]}
-const S2=[{t:'가능성을 말로 표현해요',d:'불가능하다부터 확실하다까지',mk:s2q1},{t:'가능성을 비교해요',d:'어느 주머니가 더 가능성이 높을까?',mk:s2q2},{t:'가능성을 수로 나타내요',d:'0, 1/2, 1로 표현해요',mk:s2q3},{t:'여러 번 던져 볼까요',d:'동전 던지기 실험',mk:s2q4}];
+function s2q3(){const N=['0','1/4','1/2','3/4','1'],F=v=>N.indexOf(v);
+ const bag=(b,r,v)=>({q:`주머니에 ${s2bag(b,r)}<br><b>파란 구슬</b>을 꺼낼 가능성을 수로 나타내면?`,o:N,a:F(v),w:`전체 ${b+r}개 중 파랑이 ${b}개예요. ${b}/${b+r}은 ${v}과 같아요.`});
+ return s2sh([bag(2,6,'1/4'),bag(6,2,'3/4'),bag(4,4,'1/2'),bag(2,2,'1/2'),bag(0,8,'0'),bag(3,1,'3/4'),
+  {q:'주사위를 한 번 던질 때 <b>짝수</b>(2, 4, 6)가 나올 가능성은?',o:N,a:2,w:'6개 중 짝수가 3개라서 3/6 = 1/2이에요.'},
+  {q:'주사위를 한 번 던질 때 <b>7</b>이 나올 가능성은?',o:N,a:0,w:'주사위에는 7이 없어서 불가능, 즉 0이에요.'},
+  {q:'주사위를 한 번 던질 때 <b>6 이하의 수</b>가 나올 가능성은?',o:N,a:4,w:'주사위 눈은 모두 6 이하라서 확실, 즉 1이에요.'},
+  {q:'8칸 회전판 중 <b>6칸이 빨강</b>이에요. 빨강에 멈출 가능성은?',o:N,a:3,w:'6/8은 3/4와 같아요.'},
+  {q:'8칸 회전판 중 <b>2칸이 빨강</b>이에요. 빨강에 멈출 가능성은?',o:N,a:1,w:'2/8은 1/4과 같아요.'}]).slice(0,4)}
+function s2q4(){return s2sh([
+ {q:'동전을 5번 던졌더니 <b>모두 앞면</b>이 나왔어요. 6번째에 앞면이 나올 가능성은?',o:['0','1/4','1/2','1'],a:2,w:'앞에서 무엇이 나왔든 동전은 기억하지 못해요. 매번 1/2이에요.'},
+ {q:'앞면이 3번 연속 나왔어요. 다음에는 뒷면이 나올 가능성이 더 높을까요?',o:['네, 뒷면이 더 높아요','아니요, 앞면과 같아요'],a:1,w:'던질 때마다 가능성은 똑같이 1/2이에요.'},
+ {q:'동전을 <b>100번</b> 던지면 앞면은 몇 번쯤 나올까요?',o:['10번쯤','50번쯤','90번쯤','반드시 50번'],a:1,w:'가능성이 1/2이라 50번쯤 나와요. 하지만 딱 50번이 아닐 수도 있어요.'},
+ {q:'주머니에 🔵🔵🔴🔴 꺼낸 뒤 다시 넣기를 <b>20번</b> 하면 파랑은 몇 번쯤 나올까요?',o:['5번쯤','10번쯤','15번쯤','20번'],a:1,w:'파랑이 나올 가능성이 1/2이라 20번의 반, 10번쯤이에요.'},
+ {q:'주머니에 🔵🔴🔴🔴 꺼낸 뒤 다시 넣기를 <b>40번</b> 하면 파랑은 몇 번쯤 나올까요?',o:['10번쯤','20번쯤','30번쯤','40번'],a:0,w:'파랑이 나올 가능성이 1/4이라 40번의 1/4, 10번쯤이에요.'},
+ {q:'동전을 10번 던지면 앞면이 반드시 5번 나올까요?',o:['네, 반드시 5번이에요','아니요, 5번과 다를 수 있어요'],a:1,w:'가능성이 같아도 실제 횟수는 조금씩 달라질 수 있어요.'},
+ {q:'동전을 던지는 횟수를 아주 많이 늘리면 앞면이 나온 비율은?',o:['점점 1/2에 가까워져요','점점 0에 가까워져요','점점 1에 가까워져요'],a:0,w:'많이 던질수록 앞면 비율이 반반에 가까워져요.'}]).slice(0,4)}
+const S2=[{t:'가능성을 말로 표현해요',d:'불가능하다부터 확실하다까지',mk:s2q1},{t:'가능성을 비교해요',d:'어느 주머니가 더 가능성이 높을까?',mk:s2q2},{t:'가능성을 수로 나타내요',d:'0, 1/4, 1/2, 3/4, 1로 표현해요',mk:s2q3},{t:'여러 번 던져 볼까요',d:'동전 던지기 실험',mk:s2q4}];
 let S2G={};
 function drawStage2(){const el=$('#s2');if(!el)return;const open=TEACH||main5().every(x=>x>0);
  el.innerHTML=`<h3 class="sub">2단계 · 가능성 해적단</h3>`+(open?`<div class="camps">${S2.map((m,i)=>`<button class="camp" data-s2="${i}"><small>${i+5}차시</small><h3>${m.t}</h3><small>${m.d}</small><span class="stars">${save.s2[i]}/4 정답</span></button>`).join('')}</div>`:`<p class="goal">1단계 다섯 섬의 보물을 모두 찾으면 열려요!</p>`);
@@ -447,7 +459,7 @@ async function sailStart(stops){
     buoy.position.set(-4.2,WY,z);world.add(buoy);s.buoy=buoy;
     if(s.type==='q'){
       const L=s.q.o.length,lw=L>=5?4.8:L===4?5.4:6,gz=z-40;s.gz=gz;s.lw=lw;s.xs=[];s.mats=[];
-      const gg=new THREE.Group();world.add(gg);s.gg=gg;s.mv=S2G.i===2?{amp:2.4,sp:rf(.45,.7),ph:rf(0,6)}:null;s.cur=S2G.i===1?(gates.length%2?1:-1)*2.6:0;
+      const gg=new THREE.Group();world.add(gg);s.gg=gg;s.mv=S2G.i>=2?{amp:S2G.i===2?3:2.4,sp:S2G.i===2?rf(.7,.95):rf(.55,.8),ph:rf(0,6)}:null;s.cur=S2G.i>=1?(gates.length%2?1:-1)*[0,2.6,2,2.4][S2G.i]:0;
       for(let j=0;j<L;j++){const x=(j-(L-1)/2)*lw;s.xs.push(x);
         const mat=new THREE.MeshBasicMaterial({map:laneTex(s.q.o[j]),side:THREE.DoubleSide});s.mats.push(mat);
         const bw=lw-.3,bo=new THREE.Mesh(new THREE.PlaneGeometry(bw,bw/2),mat);bo.position.set(x,WY+5+bw/4,gz);gg.add(bo);
@@ -460,7 +472,7 @@ async function sailStart(stops){
       gates.push(s);z=gz;
     }
     // 다음 정류장까지: 암초·통·금화
-    const z0=z-8,z1=z-40,nObs=2+Math.floor(S2G.i/2)+ri(0,1);
+    const z0=z-8,z1=z-40,nObs=2+(S2G.i>=2?2:0)+ri(0,1);
     for(let k2=0;k2<nObs;k2++){const oz=z0-(k2+.5)*(z0-z1)/nObs+rf(-2,2),ox=rf(-11,11),rock=Math.random()<.6;
       const o=rock?place('Environment_Rock_'+ri(1,3),{x:ox,y:WY-1.2,z:oz,fit:rf(2.6,3.6),ry:rf(0,6)}):place('Prop_Barrel',{x:ox,y:WY-.5,z:oz,fit:1.4,ry:rf(0,6)});
       obs.push({o,x:ox,z:oz,r:rock?1.6:.9,drift:rock?0:rf(-1.5,1.5),bx:ox})}
@@ -483,13 +495,13 @@ async function sailStart(stops){
   const ori=new THREE.Group();ori.rotation.y=SHIPROT;ori.add(ship);boat.add(ori);
   if(SG&&SG.boat)scene.remove(SG.boat);
   SG={stops,si:0,boat,ori,x:0,z:0,vx:0,spd:0,obs,coins,fz,phase:'sail',hearts:5,maxh:5,inv:0,t:0,got:0,spin:0,shake:0,card:0};
-  if(S2G.i===1){SG.streaks=[];const sg=new THREE.PlaneGeometry(2.2,.18),sm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false});
+  if(S2G.i>=1){SG.streaks=[];const sg=new THREE.PlaneGeometry(2.2,.18),sm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false});
     for(let zz=-10;zz>fz;zz-=4)for(let q=0;q<3;q++){const m=new THREE.Mesh(sg,sm);m.rotation.x=-Math.PI/2;m.position.set(0,WY+.45,zz+rf(-1.5,1.5));m.userData.x=rf(0,28);world.add(m);SG.streaks.push(m)}}
   if(S2G.i===3){SG.storm=true;SG.lt=rf(3,5);WAMP=2.3;scene.fog.color.set(0x7d8c99);scene.fog.near=8;scene.fog.far=62;scene.background=STORMSKY;hemi.intensity=.7;sun.intensity=.9;
     const n=900,rg=new THREE.BufferGeometry(),ra=new Float32Array(n*3);for(let k=0;k<n;k++){ra[k*3]=rf(-22,22);ra[k*3+1]=rf(-2,18);ra[k*3+2]=rf(-30,16)}
     rg.setAttribute('position',new THREE.BufferAttribute(ra,3));SG.rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0xdfe8f0,size:.09,transparent:true,opacity:.8}));scene.add(SG.rain)}
   $('#vMap').classList.add('hide');$('#vPlay').classList.remove('hide');$('#stage').classList.add('sailing');
-  $('#hName').textContent=`항해 · ${S2G.i+5}차시`;sailHud();banner(['출항! 문제 부표를 찾아가요','해류를 조심해요!','관문이 움직여요!','폭풍이 몰려와요!'][S2G.i],1600);
+  $('#hName').textContent=`항해 · ${S2G.i+5}차시`;sailHud();banner(['출항! 문제 부표를 찾아가요','해류를 조심해요!','해류에 움직이는 관문까지!','폭풍 속 해류와 움직이는 관문!'][S2G.i],1600);
   hero.visible=true;heroMixer.stopAllAction();heroCur='';play('Idle',0);heroMixer.update(0);
   camera.position.set(0,8,14);resize();SND.start('sail');last=performance.now();
 }
