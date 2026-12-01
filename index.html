@@ -222,6 +222,8 @@ const CTX=[
  {what:'강낭콩 줄기가 자란 길이',unit:'mm',lab:i=>`${i+1}주`,lo:5,hi:15,sp:3},
  {what:'훌라후프 돌린 횟수',unit:'회',lab:i=>`${i+1}번째`,lo:10,hi:25,sp:5}
 ];
+const TEACH=location.hash==='#teacher',SKEY=TEACH?'avgPirateT':'avgPirate';
+window.addEventListener('hashchange',()=>location.reload());
 const SKINS=[
  {id:'captain',file:'Characters_Captain_Barbarossa',name:'바르바로사 선장',desc:'빨간 모자의 전설적인 선장',free:true,col:'#d93a2b'},
  {id:'anne',file:'Characters_Anne',name:'앤',desc:'바람처럼 날쌘 항해사',free:true,col:'#e08a2b'},
@@ -237,12 +239,12 @@ const ITEMS=[
  {id:'shield',name:'나무 방패',desc:'섬마다 공격을 한 번 막아 줘요',icon:'🛡️'},
  {id:'sail',name:'바람 돛',desc:'더 빨리 달릴 수 있어요',icon:'⛵'}];
 let save={stars:[0,0,0,0,0],alt:[0,0,0,0,0]};
-try{const s=JSON.parse(localStorage.getItem('avgPirate'));if(s&&s.stars)save=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.stars)save=s}catch(e){}
 while(save.stars.length<7)save.stars.push(0);while(save.alt.length<7)save.alt.push(0);
 const main5=()=>save.stars.slice(0,5);
 save.bonus=save.bonus||0;save.skins=save.skins||['captain','anne','henry'];save.items=save.items||[];save.skin=save.skin||'captain';save.item=save.item||'';
 save.spent=save.spent||0;save.s2=save.s2||[0,0,0,0];save.isl=save.isl||[];save.eggs=save.eggs||0;save.i3=save.i3||[];save.pets=save.pets||[];save.s2e=save.s2e||[0,0,0,0];save.cos=save.cos||[];save.on=save.on||{};
-const store=()=>{try{localStorage.setItem('avgPirate',JSON.stringify(save))}catch(e){}};
+const store=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
 const COS=[
  {id:'hat1',slot:'hat',name:'삼각 모자',icon:'🎩',price:150},
  {id:'hat2',slot:'hat',name:'황금 왕관',icon:'👑',price:400},
@@ -395,7 +397,7 @@ function s2q4(){return[{q:'동전을 한 번 던질 때 <b>앞면</b>이 나올 
  {q:'동전을 던지는 횟수를 아주 많이 늘리면 앞면이 나온 비율은?',o:['점점 1/2에 가까워져요','점점 0에 가까워져요','점점 1에 가까워져요'],a:0,w:'많이 던질수록 앞면 비율이 반반에 가까워져요.'}]}
 const S2=[{t:'가능성을 말로 표현해요',d:'불가능하다부터 확실하다까지',mk:s2q1},{t:'가능성을 비교해요',d:'어느 주머니가 더 가능성이 높을까?',mk:s2q2},{t:'가능성을 수로 나타내요',d:'0, 1/2, 1로 표현해요',mk:s2q3},{t:'여러 번 던져 볼까요',d:'동전 던지기 실험',mk:s2q4}];
 let S2G={};
-function drawStage2(){const el=$('#s2');if(!el)return;const open=main5().every(x=>x>0);
+function drawStage2(){const el=$('#s2');if(!el)return;const open=TEACH||main5().every(x=>x>0);
  el.innerHTML=`<h3 class="sub">2단계 · 가능성 해적단</h3>`+(open?`<div class="camps">${S2.map((m,i)=>`<button class="camp" data-s2="${i}"><small>${i+5}차시</small><h3>${m.t}</h3><small>${m.d}</small><span class="stars">${save.s2[i]}/4 정답</span></button>`).join('')}</div>`:`<p class="goal">1단계 다섯 섬의 보물을 모두 찾으면 열려요!</p>`);
  el.querySelectorAll('[data-s2]').forEach(b=>b.onclick=()=>s2open(+b.dataset.s2))}
 function s2box(h){$('#ovBox').innerHTML=h;$('#ov').classList.add('show')}
@@ -619,7 +621,7 @@ function drawMap(){
    <polyline points="${ISL.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#5a3418" stroke-width="4" stroke-dasharray="3 11" stroke-linecap="round"/>
    ${ISL.map(([x,y],i)=>isl(x,y,i)).join('')}
    <path d="M${ISL[4][0]+12} ${ISL[4][1]-6} l20 20 m0 -20 l-20 20" stroke="#d93a2b" stroke-width="7" stroke-linecap="round"/>
-   ${save.stars[4]>0?ADV.map(([x,y],k)=>{const i=5+k,open=k===0||save.stars[5]>0,done=save.stars[i]>0,[px,py]=k===0?ISL[4]:ADV[0];return `<g>
+   ${TEACH||save.stars[4]>0?ADV.map(([x,y],k)=>{const i=5+k,open=TEACH||k===0||save.stars[5]>0,done=save.stars[i]>0,[px,py]=k===0?ISL[4]:ADV[0];return `<g>
      <path d="M${px} ${py} L${x} ${y}" stroke="#7b3fa0" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round" fill="none"/>
      <ellipse cx="${x}" cy="${y}" rx="34" ry="17" fill="${open?'#e8d3f3':'#c9bfd0'}" stroke="#7b3fa0" stroke-width="3"/>
      <circle cx="${x}" cy="${y}" r="13" fill="${done?'#1c9c5a':open?'#7b3fa0':'#fffaf0'}" stroke="#5a3418" stroke-width="3"/>
@@ -633,10 +635,11 @@ function drawMap(){
    ${cleared>=5?`<text x="${ISL[4][0]}" y="${ISL[4][1]+62}" text-anchor="middle" font-family="Jua" font-size="22" fill="#fff">보물 획득!</text>`:''}
   </svg>`;
   $('#camps').innerHTML=STAGES.map((s,i)=>{
-    const lock=s.adv?!(save.stars[i-1]>0):i>cleared,now=!s.adv&&i===cleared;
+    const lock=!TEACH&&(s.adv?!(save.stars[i-1]>0):i>cleared),now=!s.adv&&i===cleared;
     return `<button class="camp ${lock?'lock':''} ${now?'now':''}" data-i="${i}" ${lock||!ready?'disabled':''}>
      <small>${s.adv?'<b style="color:#7b3fa0">심화 · 선택</b> ':''}${i+1}번 섬 · ${s.name}${lock?(s.adv?' · '+i+'번 섬을 깨면 열려요':' · 잠김'):''}</small><h3>${s.title}</h3><small>${s.desc} · 부두 ${s.n}개</small>
      <span class="stars">${'★'.repeat(save.stars[i])}${'☆'.repeat(3-save.stars[i])}</span></button>`}).join('');
+  if(TEACH&&!$('#tbadge'))$('.stat').insertAdjacentHTML('afterbegin','<span class="pill" id="tbadge" style="background:#7b3fa0;color:#fff;border-color:#7b3fa0">교사 체험 모드 · 모두 열림</span>');
   $('#pStar').textContent=`⭐ ${sum(main5())} / 15${sum(save.stars.slice(5))?` · 심화 ★${sum(save.stars.slice(5))}`:''}`;
   $('#pAlt').textContent=`🪙 ${coins()}`;drawCabin();drawStage2();drawIsle();drawPets();
 }
