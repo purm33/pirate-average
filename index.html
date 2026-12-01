@@ -484,7 +484,7 @@ async function sailStart(stops){
   $('#vMap').classList.add('hide');$('#vPlay').classList.remove('hide');$('#stage').classList.add('sailing');
   $('#hName').textContent=`항해 · ${S2G.i+5}차시`;sailHud();banner('출항! 문제 부표를 찾아가요',1600);
   hero.visible=true;heroMixer.stopAllAction();heroCur='';play('Idle',0);heroMixer.update(0);
-  camera.position.set(0,8,14);resize();SND.start();last=performance.now();
+  camera.position.set(0,8,14);resize();SND.start('sail');last=performance.now();
 }
 function sailHud(){
   $('#hearts').textContent='♥'.repeat(Math.max(0,SG.hearts))+'♡'.repeat(SG.maxh-Math.max(0,SG.hearts));
@@ -954,7 +954,27 @@ const SND=(()=>{
     n.connect(bf);bf.connect(g);g.connect(out||sfx);n.start(t);n.stop(t+dur+.05);
   }
   const E8=60/165/2*1.5; // 6/8 지그 리듬의 8분음표 길이
+  // 2단계 항해곡: 느긋하게 출렁이는 장조 3/4박자 뱃노래 (0 = 앞 음을 길게)
+  const SMEL=[67,0,71,74,0,0, 76,0,74,71,0,0, 72,0,76,79,0,76, 74,0,0,0,0,0,
+              71,0,74,79,0,78, 76,0,72,69,0,0, 74,0,78,81,0,78, 79,0,0,0,0,0];
+  const SCH=[[43,0],[40,1],[48,0],[50,0],[43,0],[45,1],[50,0],[43,0]]; // [근음, 단조?]
+  const SE8=60/92/2;
+  let track='jig';
+  function sailSched(){
+    while(nextT<ac.currentTime+.15){
+      const i=step%48,m=SMEL[i];
+      if(m){let d=1;while(d<6&&SMEL[(i+d)%48]===0)d++;
+        tone(mtof(m),nextT,SE8*d*1.1+.15,{type:'triangle',vol:.42,out:music});tone(mtof(m+12),nextT,SE8*d*.9,{type:'sine',vol:.08,out:music})}
+      const [r,mi]=SCH[Math.floor(i/6)%8],b=i%6;
+      if(b===0)tone(mtof(r),nextT,SE8*2.2,{type:'triangle',vol:.6,out:music});
+      if(b===2||b===4)for(const iv of [12,12+(mi?3:4),19])tone(mtof(r+iv),nextT,SE8*1.4,{type:'sine',vol:.09,out:music});
+      if(b===0&&Math.floor(i/6)%2===0)noise(nextT,SE8*10,{f:300,to:900,type:'lowpass',vol:.12,out:music});
+      if(b===3)noise(nextT,.06,{f:5000,type:'highpass',vol:.08,out:music});
+      nextT+=SE8;step++;
+    }
+  }
   function sched(){
+    if(track==='sail')return sailSched();
     while(nextT<ac.currentTime+.15){
       const i=step%48,m=MEL[i];
       if(m)tone(mtof(m),nextT,E8*1.6,{type:'square',vol:.32,out:music}),tone(mtof(m+12),nextT,E8*.8,{type:'triangle',vol:.12,out:music});
@@ -967,7 +987,7 @@ const SND=(()=>{
   }
   return{
     init,
-    start(){init();if(!ac||timer)return;step=0;nextT=ac.currentTime+.1;timer=setInterval(sched,30);music.gain.setTargetAtTime(.13,ac.currentTime,.1)},
+    start(t='jig'){init();if(!ac)return;if(timer&&track===t)return;if(timer){clearInterval(timer);timer=null}track=t;step=0;nextT=ac.currentTime+.1;timer=setInterval(sched,30);music.gain.setTargetAtTime(.13,ac.currentTime,.1)},
     stop(){if(timer){clearInterval(timer);timer=null}},
     duck(on){if(ac)music.gain.setTargetAtTime(on?.04:.13,ac.currentTime,.2)},
     toggle(){muted=!muted;try{localStorage.setItem('avgPirateMute',muted?'1':'0')}catch(e){}if(ac)master.gain.setTargetAtTime(muted?0:1,ac.currentTime,.05);return muted},
