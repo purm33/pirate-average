@@ -447,15 +447,16 @@ async function sailStart(stops){
     buoy.position.set(-4.2,WY,z);world.add(buoy);s.buoy=buoy;
     if(s.type==='q'){
       const L=s.q.o.length,lw=L>=5?4.8:L===4?5.4:6,gz=z-40;s.gz=gz;s.lw=lw;s.xs=[];s.mats=[];
+      const gg=new THREE.Group();world.add(gg);s.gg=gg;s.mv=S2G.i===2?{amp:2.4,sp:rf(.45,.7),ph:rf(0,6)}:null;s.cur=S2G.i===1?(gates.length%2?1:-1)*2.6:0;
       for(let j=0;j<L;j++){const x=(j-(L-1)/2)*lw;s.xs.push(x);
         const mat=new THREE.MeshBasicMaterial({map:laneTex(s.q.o[j]),side:THREE.DoubleSide});s.mats.push(mat);
-        const bw=lw-.3,bo=new THREE.Mesh(new THREE.PlaneGeometry(bw,bw/2),mat);bo.position.set(x,WY+5+bw/4,gz);world.add(bo);
-        const ln=new THREE.Mesh(new THREE.PlaneGeometry(lw-1.2,10),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.18,depthWrite:false}));ln.rotation.x=-Math.PI/2;ln.position.set(x,WY+.35,gz+5);world.add(ln)}
+        const bw=lw-.3,bo=new THREE.Mesh(new THREE.PlaneGeometry(bw,bw/2),mat);bo.position.set(x,WY+5+bw/4,gz);gg.add(bo);
+        const ln=new THREE.Mesh(new THREE.PlaneGeometry(lw-1.2,10),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.18,depthWrite:false}));ln.rotation.x=-Math.PI/2;ln.position.set(x,WY+.35,gz+5);gg.add(ln)}
       const beamY=WY+5+(lw-.3)/2+.35,ph=beamY-WY+.4;
       for(let j=0;j<=L;j++){const x=(j-L/2)*lw;
-        const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,ph,8),M(j%2?0xffffff:0xd93a2b));post.position.set(x,WY-.4+ph/2,gz);post.castShadow=true;world.add(post);
-        const fl=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.6,10),M(0x7a4a24));fl.position.set(x,WY,gz);world.add(fl)}
-      const beam=new THREE.Mesh(new THREE.BoxGeometry(L*lw+.6,.3,.3),MAT.woodD);beam.position.set(0,beamY,gz);world.add(beam);
+        const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,ph,8),M(j%2?0xffffff:0xd93a2b));post.position.set(x,WY-.4+ph/2,gz);post.castShadow=true;gg.add(post);
+        const fl=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.6,10),M(0x7a4a24));fl.position.set(x,WY,gz);gg.add(fl)}
+      const beam=new THREE.Mesh(new THREE.BoxGeometry(L*lw+.6,.3,.3),MAT.woodD);beam.position.set(0,beamY,gz);gg.add(beam);
       gates.push(s);z=gz;
     }
     // 다음 정류장까지: 암초·통·금화
@@ -482,8 +483,13 @@ async function sailStart(stops){
   const ori=new THREE.Group();ori.rotation.y=SHIPROT;ori.add(ship);boat.add(ori);
   if(SG&&SG.boat)scene.remove(SG.boat);
   SG={stops,si:0,boat,ori,x:0,z:0,vx:0,spd:0,obs,coins,fz,phase:'sail',hearts:5,maxh:5,inv:0,t:0,got:0,spin:0,shake:0,card:0};
+  if(S2G.i===1){SG.streaks=[];const sg=new THREE.PlaneGeometry(2.2,.18),sm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false});
+    for(let zz=-10;zz>fz;zz-=4)for(let q=0;q<3;q++){const m=new THREE.Mesh(sg,sm);m.rotation.x=-Math.PI/2;m.position.set(0,WY+.45,zz+rf(-1.5,1.5));m.userData.x=rf(0,28);world.add(m);SG.streaks.push(m)}}
+  if(S2G.i===3){SG.storm=true;SG.lt=rf(3,5);WAMP=2.3;scene.fog.color.set(0x7d8c99);scene.fog.near=8;scene.fog.far=62;scene.background=STORMSKY;hemi.intensity=.7;sun.intensity=.9;
+    const n=900,rg=new THREE.BufferGeometry(),ra=new Float32Array(n*3);for(let k=0;k<n;k++){ra[k*3]=rf(-22,22);ra[k*3+1]=rf(-2,18);ra[k*3+2]=rf(-30,16)}
+    rg.setAttribute('position',new THREE.BufferAttribute(ra,3));SG.rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0xdfe8f0,size:.09,transparent:true,opacity:.8}));scene.add(SG.rain)}
   $('#vMap').classList.add('hide');$('#vPlay').classList.remove('hide');$('#stage').classList.add('sailing');
-  $('#hName').textContent=`항해 · ${S2G.i+5}차시`;sailHud();banner('출항! 문제 부표를 찾아가요',1600);
+  $('#hName').textContent=`항해 · ${S2G.i+5}차시`;sailHud();banner(['출항! 문제 부표를 찾아가요','해류를 조심해요!','관문이 움직여요!','폭풍이 몰려와요!'][S2G.i],1600);
   hero.visible=true;heroMixer.stopAllAction();heroCur='';play('Idle',0);heroMixer.update(0);
   camera.position.set(0,8,14);resize();SND.start('sail');last=performance.now();
 }
@@ -499,14 +505,16 @@ function sailArrive(s){
   if(s.type==='q'){
     SG.phase='read';
     sailCard(`<div class="qq">${s.q.q}</div><div class="lanes">${s.q.o.map((o,j)=>`<span>${o}</span>`).join('')}</div>
-      <p class="tip">앞에 보기마다 물길이 있어요. <b>정답 물길</b>로 배를 몰아 통과하세요!</p><button class="go" id="sailgo">출발! (스페이스)</button>`);
+      <p class="tip">앞에 보기마다 물길이 있어요. <b>정답 물길</b>로 배를 몰아 통과하세요!${s.cur?`<br>🌊 <b>해류 주의!</b> 물살이 배를 ${s.cur>0?'오른쪽 →':'← 왼쪽'}으로 밀어요. 반대로 조종하며 버티세요.`:''}${s.mv?'<br>↔ <b>움직이는 관문!</b> 관문이 좌우로 미끄러져요. 정답 물길을 따라가세요.':''}${SG.storm?'<br>⛈ <b>폭풍과 안개!</b> 팻말이 가까이 와야 보여요. 보기 순서(왼쪽→오른쪽)를 기억하세요.':''}</p><button class="go" id="sailgo">출발! (스페이스)</button>`);
     $('#sailgo').onclick=sailGo;
   }else{SG.phase='event';s.type==='spinner'?spinnerEvent():betEvent()}
 }
 function sailGo(){if(!SG||SG.phase!=='read')return;SG.phase='steer';$('#sailq').classList.add('mini');const b=$('#sailgo');if(b)b.remove();if(document.activeElement)document.activeElement.blur()}
 function sailNext(){sailCardHide();SG.si++;SG.phase='sail';SND.duck(false)}
+const gateOff=s=>s.mv?s.mv.amp*Math.sin(SG.t*s.mv.sp+s.mv.ph):0;
+function curNow(){const S=SG;for(let k=S.si;k<S.stops.length;k++){const t=S.stops[k];if(t.type==='q')return t.cur||0}return 0}
 function sailGate(s){
-  const x=SG.x;let k=0,best=1e9;s.xs.forEach((lx,j)=>{const d=Math.abs(x-lx);if(d<best){best=d;k=j}});
+  const x=SG.x-gateOff(s);let k=0,best=1e9;s.xs.forEach((lx,j)=>{const d=Math.abs(x-lx);if(d<best){best=d;k=j}});
   const ok=k===s.q.a;S2G.n++;
   s.mats.forEach((m,j)=>{if(j===s.q.a)m.color.set(0x9effa8);else if(j===k)m.color.set(0xff9a9a)});
   if(ok){S2G.ok++;SG.got+=10;SND.ok();banner('정답! 🪙+10',1300)}
@@ -524,7 +532,9 @@ function sailUpdate(dt){
   if(S.spin>0){S.spin-=dt;target=3}
   S.spd+=(target-S.spd)*Math.min(1,dt*2.5);
   S.vx+=((moving?steer*9:0)-S.vx)*Math.min(1,dt*4);
-  S.x=clamp(S.x+S.vx*dt,-13.5,13.5);S.z-=S.spd*dt;
+  const cur=moving?curNow():0;
+  S.x=clamp(S.x+(S.vx+cur)*dt,-13.5,13.5);S.z-=S.spd*dt;
+  if(S.storm){S.lt-=dt;if(S.lt<=0){S.lt=rf(4,8);S.flash=.15;SND.boom(.5);SND.rumble()}if(S.flash>0){S.flash-=dt;hemi.intensity=S.flash>0?4:.7}}
   if(stop&&S.phase==='sail'&&S.z<=stop.z+3){S.z=Math.max(S.z,stop.z+2.5);sailArrive(stop);SND.duck(true)}
   if(stop&&stop.type==='q'&&S.phase==='steer'&&S.z<=stop.gz)sailGate(stop);
   for(const o of S.obs){if(o.drift){o.x=o.bx+Math.sin(S.t*.6+o.z)*o.drift;o.o.position.x=o.x}
@@ -535,6 +545,9 @@ function sailUpdate(dt){
 function sailRender(dt){
   const S=SG;heroMixer.update(dt);
   const bob=Math.sin(S.t*2)*.12,roll=-S.vx*.03+Math.sin(S.t*1.4)*.04;
+  for(const g of S.stops)if(g.gg&&g.mv)g.gg.position.x=gateOff(g);
+  if(S.streaks){const c=curNow();for(const st of S.streaks){st.userData.x=(st.userData.x+c*dt*1.6+60)%28;st.position.x=st.userData.x-14;st.visible=c!==0&&Math.abs(st.position.z-S.z)<45;st.rotation.z=c>0?0:Math.PI}}
+  if(S.rain){const a=S.rain.geometry.attributes.position;for(let k=0;k<a.count;k++){let y=a.getY(k)-dt*22;if(y<-2)y+=20;a.setY(k,y)}a.needsUpdate=true;S.rain.position.set(S.x,WY,S.z-8)}
   S.boat.position.set(S.x,WY+bob,S.z);S.boat.rotation.set(Math.sin(S.t*1.7)*.025,S.spin>0?(1.4-S.spin)/1.4*Math.PI*2:-S.vx*.04,roll);
   hero.position.set(S.x,WY+bob+HEROY,S.z+.9);hero.rotation.y=Math.PI+(S.spin>0?S.boat.rotation.y:0);
   hero.visible=!(S.inv>0&&Math.floor(S.inv*12)%2);
@@ -705,7 +718,8 @@ const scene=new THREE.Scene();
 }
 scene.fog=new THREE.Fog(0xcdeaf3,45,175);
 const camera=new THREE.PerspectiveCamera(58,1,.1,400);
-scene.add(new THREE.HemisphereLight(0xcdefff,0xf2d38a,1.5));
+const hemi=new THREE.HemisphereLight(0xcdefff,0xf2d38a,1.5);scene.add(hemi);
+const SKYTEX=scene.background,STORMSKY=new THREE.Color(0x6f7f8e);let WAMP=1;
 const sun=new THREE.DirectionalLight(0xfff0d6,2.4);
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:60});
@@ -722,7 +736,7 @@ const wpos=waterGeo.attributes.position,wbase=Float32Array.from(wpos.array);
 function waves(t,cx,cz){
   const step=WS/WN,ox=Math.round(cx/step)*step,oz=Math.round(cz/step)*step;water.position.set(ox,WY,oz);
   for(let i=0;i<wpos.count;i++){const x=wbase[i*3]+ox,z=wbase[i*3+2]+oz;
-    wpos.array[i*3+1]=Math.sin(x*.35+t*1.6)*.18+Math.cos(z*.28+t*1.2)*.16+Math.sin((x+z)*.6+t*2.3)*.06}
+    wpos.array[i*3+1]=(Math.sin(x*.35+t*1.6)*.18+Math.cos(z*.28+t*1.2)*.16+Math.sin((x+z)*.6+t*2.3)*.06)*WAMP}
   wpos.needsUpdate=true;
 }
 
@@ -1312,7 +1326,7 @@ function ov(html){
   if(go){go.onclick=()=>{$('#ov').classList.remove('show');toMap()};go.focus()}
   if(re)re.onclick=()=>{$('#ov').classList.remove('show');startStage(G.i)};
 }
-function sailClear(){if(SG){scene.remove(SG.boat);SG=null}$('#stage').classList.remove('sailing');sailCardHide();tentacles.forEach(t=>t.o.visible=true)}
+function sailClear(){if(SG){scene.remove(SG.boat);if(SG.rain)scene.remove(SG.rain);SG=null}WAMP=1;scene.fog.color.set(0xcdeaf3);scene.fog.near=45;scene.fog.far=175;scene.background=SKYTEX;hemi.intensity=1.5;sun.intensity=2.4;$('#stage').classList.remove('sailing');sailCardHide();tentacles.forEach(t=>t.o.visible=true)}
 function toMap(){SND.stop();if(G)G.mode='over';sailClear();$('#qp').classList.remove('show');$('#vPlay').classList.add('hide');$('#vMap').classList.remove('hide');drawMap()}
 
 /* ---------- 조작 ---------- */
