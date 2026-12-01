@@ -119,6 +119,21 @@ td.q{color:var(--flag);font-family:Jua;font-size:22px}
 .rare{background:#7b3fa0;color:#fff;border-radius:999px;padding:2px 12px;font-family:Jua}.itm{background:#2f7fc0;color:#fff;border-radius:999px;padding:2px 12px;font-family:Jua}
 .dup{color:var(--soft);font-size:15px}.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 @media(prefers-reduced-motion:reduce){.chestbox.shake{animation:none}}
+.sailq{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(620px,94%);background:var(--card);border:4px solid var(--sand);border-radius:18px;padding:12px 16px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25);max-height:calc(100% - 80px);overflow:auto}
+.sailq.show{display:block}.sailq .qq{font-size:19px;line-height:1.5}
+.sailq .lanes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sailq .lanes span{background:#fff6df;color:#2b1d12;border:2px solid #7a4a24;border-radius:10px;padding:2px 10px;font-family:Jua;font-size:16px}
+.sailq .tip{font-size:14px;color:var(--soft);margin:6px 0}
+.sailq.mini{top:56px;width:min(560px,72%);padding:6px 12px;font-size:15px;opacity:.95}.sailq.mini .lanes{margin:4px 0}.sailq.mini .lanes span{font-size:14px;padding:1px 8px}.sailq.mini .qq{font-size:15px}.sailq.mini .tip{display:none}
+.sailq.event{top:50%;transform:translate(-50%,-50%)}
+.stage.sailing .jbtn{display:none}.stage.sailing .help::after{content:' (배: ←→ 조종, ↑ 빠르게, ↓ 천천히)'}
+.spinwrap{position:relative;width:190px;margin:4px auto}.spinwrap svg{width:190px;height:190px;display:block}
+.spinwrap .arrow{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:26px;color:#2b1d12}
+.coins{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.coins span{width:42px;height:42px;border-radius:50%;background:#ffb81c;border:3px solid #8a5a10;display:grid;place-items:center;font-family:Jua;font-size:18px;color:#2b1d12;animation:flip .5s both}
+@keyframes flip{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+.bar100{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:8px 0;font-family:Jua;color:#fff}
+.bar100 span{display:grid;place-items:center;white-space:nowrap;overflow:hidden}.bar100 span:first-child{background:#e0a21c}.bar100 span:last-child{background:#5b6f86}
+@media(prefers-reduced-motion:reduce){.coins span{animation:none}}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){.warn.show{animation:none}}
 @media(max-width:600px){.qtext{font-size:16px}table{font-size:14px}th,td{padding:5px 2px}.joy{width:110px;height:110px}.jbtn{width:90px;height:90px}.help{display:none}.chip{font-size:16px}}
@@ -165,6 +180,7 @@ td.q{color:var(--flag);font-family:Jua;font-size:22px}
       <div class="joy" id="joy"><i id="knob"></i></div>
       <button class="jbtn" id="jbtn">점프</button>
       <div class="help">방향키 이동 · 스페이스 점프</div>
+      <div class="sailq" id="sailq"></div>
       <div class="qp" id="qp"><div class="qcard" id="qcard"></div></div>
     </div>
   </section>
@@ -383,7 +399,6 @@ function drawStage2(){const el=$('#s2');if(!el)return;const open=main5().every(x
  el.innerHTML=`<h3 class="sub">2단계 · 가능성 해적단</h3>`+(open?`<div class="camps">${S2.map((m,i)=>`<button class="camp" data-s2="${i}"><small>${i+5}차시</small><h3>${m.t}</h3><small>${m.d}</small><span class="stars">${save.s2[i]}/4 정답</span></button>`).join('')}</div>`:`<p class="goal">1단계 다섯 섬의 보물을 모두 찾으면 열려요!</p>`);
  el.querySelectorAll('[data-s2]').forEach(b=>b.onclick=()=>s2open(+b.dataset.s2))}
 function s2box(h){$('#ovBox').innerHTML=h;$('#ov').classList.add('show')}
-function s2open(i){S2G={i,qs:S2[i].mk(),n:0,ok:0};i===3?s2lab():s2ask()}
 function s2lab(){s2box(`<h2>동전 던지기 실험</h2><p>동전을 던져서 앞면이 몇 번 나오는지 살펴보세요.</p><p id="lab" style="font-size:20px">아직 던지지 않았어요</p><div class="btns"><button class="go" data-n="10">10번 던지기</button><button class="go" data-n="100">100번 던지기</button></div><div class="btns" style="margin-top:10px"><button class="go" id="s2n">문제 풀기</button></div>`);
  document.querySelectorAll('#ovBox [data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;let h=0;for(let k=0;k<n;k++)if(Math.random()<.5)h++;$('#lab').innerHTML=`${n}번 중 앞면 <b>${h}번</b>, 뒷면 <b>${n-h}번</b> (앞면 ${Math.round(h/n*100)}%)`});$('#s2n').onclick=s2ask}
 function s2ask(){const q=S2G.qs[S2G.n];s2box(`<h2>${S2[S2G.i].t} · ${S2G.n+1}/${S2G.qs.length}</h2><p style="font-size:22px">${q.q}</p><div class="btns">${q.o.map((o,k)=>`<button class="go" data-k="${k}">${o}</button>`).join('')}</div>`);
@@ -392,7 +407,195 @@ function s2ask(){const q=S2G.qs[S2G.n];s2box(`<h2>${S2[S2G.i].t} · ${S2G.n+1}/$
   $('#s2n').onclick=()=>{S2G.n++;S2G.n<S2G.qs.length?s2ask():s2end()}})}
 function s2end(){const best=save.s2[S2G.i],gain=Math.max(0,S2G.ok-best)*25;if(S2G.ok>best)save.s2[S2G.i]=S2G.ok;let prize='';if(S2G.ok>=3&&!save.s2e[S2G.i]){save.s2e[S2G.i]=1;const r=rollReward().v;if(save.items.includes(r.id)){save.bonus+=30;prize=`<p>보물상자 아이템 ${r.icon} <b>${r.name}</b>: 이미 가지고 있어서 금화 30개로 바꿨어요!</p>`}else{save.items.push(r.id);prize=`<p>보물상자 획득! ${r.icon} <b>${r.name}</b> — 선실에서 장착할 수 있어요.</p>`}}save.bonus+=gain;store();
  s2box(`<h2>${S2G.ok}/${S2G.qs.length} 정답!</h2><p>${gain?`금화 ${gain}개를 얻었어요!`:'이전보다 많이 맞히면 금화를 더 얻어요.'}</p>${prize}${!prize&&S2G.ok<3&&!save.s2e[S2G.i]?'<p>3문제 이상 맞히면 보물상자를 받아요!</p>':''}<div class="btns"><button class="go" id="s2n">지도로 돌아가기</button></div>`);
- $('#s2n').onclick=()=>{$('#ov').classList.remove('show');drawMap()}}
+ $('#s2n').onclick=()=>{$('#ov').classList.remove('show');toMap()}}
+/* ---------- 2단계: 가능성 항해 (배 조종) ---------- */
+let SG=null;
+function laneTex(txt,col='#fff6df'){
+  const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
+  g.fillStyle=col;g.beginPath();g.roundRect(8,8,496,240,30);g.fill();g.lineWidth=14;g.strokeStyle='#7a4a24';g.stroke();
+  g.fillStyle='#2b1d12';g.textAlign='center';g.textBaseline='middle';
+  let fs=txt.length<=4?120:txt.length<=7?78:58;g.font=`${fs}px Jua, sans-serif`;
+  const words=txt.split(' '),lines=[];let cur='';
+  for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>450&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur);
+  while(lines.some(l=>g.measureText(l).width>470)&&fs>34){fs-=6;g.font=`${fs}px Jua, sans-serif`}
+  lines.forEach((l,i)=>g.fillText(l,256,128+(i-(lines.length-1)/2)*fs*1.05));
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function s2open(i){
+  if(!ready)return;
+  S2G={i,qs:S2[i].mk(),n:0,ok:0};
+  const stops=S2G.qs.map((q,n)=>({type:'q',q,n}));
+  if(i===2)stops.splice(2,0,{type:'spinner'});
+  if(i===3)stops.unshift({type:'bet'});
+  sailStart(stops);
+}
+async function sailStart(stops){
+  $('#ov').classList.remove('show');
+  const sk=skinOf(save.skin);if(!LIB[sk.file]){try{await ensure(sk.file)}catch(e){save.skin='captain'}}
+  if(!hero||hero.userData.file!==skinOf(save.skin).file)setHero(skinOf(save.skin).file);
+  world.clear();DECOR.length=0;G=null;
+  tentacles.forEach(t=>t.o.visible=false);
+  const gates=[],obs=[],coins=[];let z=-26;
+  stops.forEach((s,k)=>{
+    s.z=z;
+    // 문제 부표
+    const buoy=new THREE.Group();const b1=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,1.6,10),M(0xffb81c));b1.position.y=.3;buoy.add(b1);
+    const b2=new THREE.Mesh(new THREE.ConeGeometry(.5,.8,10),M(0xd93a2b));b2.position.y=1.5;buoy.add(b2);
+    const bd=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.6),new THREE.MeshBasicMaterial({map:s.type==='q'?SIGN:laneTex(s.type==='bet'?'실험':'회전판'),side:THREE.DoubleSide}));bd.position.y=3;buoy.add(bd);
+    buoy.position.set(-4.2,WY,z);world.add(buoy);s.buoy=buoy;
+    if(s.type==='q'){
+      const L=s.q.o.length,lw=L>=5?4.8:L===4?5.4:6,gz=z-40;s.gz=gz;s.lw=lw;s.xs=[];s.mats=[];
+      for(let j=0;j<L;j++){const x=(j-(L-1)/2)*lw;s.xs.push(x);
+        const mat=new THREE.MeshBasicMaterial({map:laneTex(s.q.o[j]),side:THREE.DoubleSide});s.mats.push(mat);
+        const bw=lw-.3,bo=new THREE.Mesh(new THREE.PlaneGeometry(bw,bw/2),mat);bo.position.set(x,WY+5+bw/4,gz);world.add(bo);
+        const ln=new THREE.Mesh(new THREE.PlaneGeometry(lw-1.2,10),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.18,depthWrite:false}));ln.rotation.x=-Math.PI/2;ln.position.set(x,WY+.35,gz+5);world.add(ln)}
+      for(let j=0;j<=L;j++){const x=(j-L/2)*lw;
+        const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,6.6,8),M(j%2?0xffffff:0xd93a2b));post.position.set(x,WY+2.9,gz);post.castShadow=true;world.add(post);
+        const fl=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.6,10),M(0x7a4a24));fl.position.set(x,WY,gz);world.add(fl)}
+      const beam=new THREE.Mesh(new THREE.BoxGeometry(L*lw+.6,.3,.3),MAT.woodD);beam.position.set(0,WY+6.2,gz);world.add(beam);
+      gates.push(s);z=gz;
+    }
+    // 다음 정류장까지: 암초·통·금화
+    const z0=z-8,z1=z-40,nObs=2+Math.floor(S2G.i/2)+ri(0,1);
+    for(let k2=0;k2<nObs;k2++){const oz=z0-(k2+.5)*(z0-z1)/nObs+rf(-2,2),ox=rf(-11,11),rock=Math.random()<.6;
+      const o=rock?place('Environment_Rock_'+ri(1,3),{x:ox,y:WY-1.2,z:oz,fit:rf(2.6,3.6),ry:rf(0,6)}):place('Prop_Barrel',{x:ox,y:WY-.5,z:oz,fit:1.4,ry:rf(0,6)});
+      obs.push({o,x:ox,z:oz,r:rock?1.6:.9,drift:rock?0:rf(-1.5,1.5),bx:ox})}
+    for(let k2=0;k2<5;k2++){const cz=rf(z1,z0),cx=rf(-11,11);coins.push({o:place('UI_Gold',{x:cx,y:WY+.6,z:cz,h:.9}),x:cx,z:cz})}
+    z=z1-6;
+  });
+  // 도착 섬
+  const fz=z-10,dock=new THREE.Mesh(new THREE.BoxGeometry(14,1.2,8),MAT.sand);dock.position.set(0,WY+.2,fz-6);world.add(dock);
+  dockRow(0,WY+.9,fz+2,6,world,4);
+  place('Prop_Chest_Gold',{x:0,y:WY+.8,z:fz-7,h:1.3});
+  for(const [dx,dz] of [[-5,-5],[5,-6],[-3,-8],[4,-3]])place('Environment_PalmTree_'+ri(1,3),{x:dx,y:WY+.8,z:fz+dz,h:rf(4,5),ry:rf(0,6)});
+  for(let zz=10,k=0;zz>fz-40;zz-=rf(35,50),k++){const side=k%2?1:-1;
+    const ship=place(k%3===0?'Ship_Large':'Ship_Small',{x:side*rf(26,38),y:WY-.2,z:zz,h:k%3===0?11:4.5,ry:side>0?-Math.PI/2:Math.PI/2});ship.userData.bob=rf(0,6);ship.userData.by=ship.position.y;
+    const ix=-side*rf(28,45),iz=zz-rf(5,15),r=rf(4,8);const mound=new THREE.Mesh(new THREE.SphereGeometry(r,10,6,0,Math.PI*2,0,Math.PI/2),MAT.sand);mound.scale.y=.35;mound.position.set(ix,WY-.2,iz);world.add(mound);
+    place('Environment_PalmTree_'+ri(1,3),{x:ix,y:WY+r*.25,z:iz,h:rf(4,6)});}
+  // 배
+  const boat=new THREE.Group();scene.add(boat);
+  const SL=LIB.Ship_Small,sk2=6.5/Math.max(SL.size.x,SL.size.y,SL.size.z),ship=SL.scene.clone(true);ship.scale.setScalar(sk2);
+  ship.position.set(-(SL.box.min.x+SL.size.x/2)*sk2,-SL.box.min.y*sk2-1.1,-(SL.box.min.z+SL.size.z/2)*sk2);
+  const ori=new THREE.Group();ori.rotation.y=SHIPROT;ori.add(ship);boat.add(ori);
+  if(SG&&SG.boat)scene.remove(SG.boat);
+  SG={stops,si:0,boat,ori,x:0,z:0,vx:0,spd:0,obs,coins,fz,phase:'sail',hearts:5,maxh:5,inv:0,t:0,got:0,spin:0,shake:0,card:0};
+  $('#vMap').classList.add('hide');$('#vPlay').classList.remove('hide');$('#stage').classList.add('sailing');
+  $('#hName').textContent=`항해 · ${S2G.i+5}차시`;sailHud();banner('출항! 문제 부표를 찾아가요',1600);
+  hero.visible=true;heroMixer.stopAllAction();heroCur='';play('Idle',0);heroMixer.update(0);
+  camera.position.set(0,8,14);resize();SND.start();last=performance.now();
+}
+function sailHud(){
+  $('#hearts').textContent='♥'.repeat(Math.max(0,SG.hearts))+'♡'.repeat(SG.maxh-Math.max(0,SG.hearts));
+  $('#hGate').textContent=`문제 ${Math.min(S2G.n,S2G.qs.length)} / ${S2G.qs.length} · 정답 ${S2G.ok}`;
+  $('#hAlt').textContent=`🪙 ${SG.got}`;
+}
+function sailCard(html,mode){const c=$('#sailq');c.className='sailq show '+(mode||'');c.innerHTML=html}
+function sailCardHide(){$('#sailq').className='sailq'}
+function sailArrive(s){
+  SG.spd=0;
+  if(s.type==='q'){
+    SG.phase='read';
+    sailCard(`<div class="qq">${s.q.q}</div><div class="lanes">${s.q.o.map((o,j)=>`<span>${o}</span>`).join('')}</div>
+      <p class="tip">앞에 보기마다 물길이 있어요. <b>정답 물길</b>로 배를 몰아 통과하세요!</p><button class="go" id="sailgo">출발! (스페이스)</button>`);
+    $('#sailgo').onclick=sailGo;
+  }else{SG.phase='event';s.type==='spinner'?spinnerEvent():betEvent()}
+}
+function sailGo(){if(!SG||SG.phase!=='read')return;SG.phase='steer';$('#sailq').classList.add('mini');const b=$('#sailgo');if(b)b.remove();if(document.activeElement)document.activeElement.blur()}
+function sailNext(){sailCardHide();SG.si++;SG.phase='sail';SND.duck(false)}
+function sailGate(s){
+  const x=SG.x;let k=0,best=1e9;s.xs.forEach((lx,j)=>{const d=Math.abs(x-lx);if(d<best){best=d;k=j}});
+  const ok=k===s.q.a;S2G.n++;
+  s.mats.forEach((m,j)=>{if(j===s.q.a)m.color.set(0x9effa8);else if(j===k)m.color.set(0xff9a9a)});
+  if(ok){S2G.ok++;SG.got+=10;SND.ok();banner('정답! 🪙+10',1300)}
+  else{SND.bad();SG.spin=1.4;banner('소용돌이에 빠졌어요!',1300)}
+  sailCard(`<b>${ok?'정답이에요!':'아쉬워요!'}</b> 정답: <b>${s.q.o[s.q.a]}</b><br>${s.q.w}`,'mini res');
+  SG.card=4.5;sailHud();SG.si++;SG.phase='sail';
+}
+function sailHurt(msg){if(SG.inv>0)return;SG.hearts--;SG.inv=1.3;SG.shake=.35;SND.hit();sailHud();
+  if(SG.hearts<=0){SG.phase='over';setTimeout(sailFail,900);return}banner(msg,1100)}
+function sailUpdate(dt){
+  const S=SG;S.t+=dt;if(S.inv>0)S.inv-=dt;if(S.shake>0)S.shake-=dt;if(S.card>0){S.card-=dt;if(S.card<=0&&S.phase==='sail')sailCardHide()}
+  const steer=(keys.r-keys.l)+joy.x,thr=(keys.u-keys.d)-joy.y;
+  const stop=S.stops[S.si],moving=S.phase==='sail'||S.phase==='steer';
+  let target=0;if(moving)target=clamp(9+thr*4,4.5,13);
+  if(S.spin>0){S.spin-=dt;target=3}
+  S.spd+=(target-S.spd)*Math.min(1,dt*2.5);
+  S.vx+=((moving?steer*9:0)-S.vx)*Math.min(1,dt*4);
+  S.x=clamp(S.x+S.vx*dt,-13.5,13.5);S.z-=S.spd*dt;
+  if(stop&&S.phase==='sail'&&S.z<=stop.z+3){S.z=Math.max(S.z,stop.z+2.5);sailArrive(stop);SND.duck(true)}
+  if(stop&&stop.type==='q'&&S.phase==='steer'&&S.z<=stop.gz)sailGate(stop);
+  for(const o of S.obs){if(o.drift){o.x=o.bx+Math.sin(S.t*.6+o.z)*o.drift;o.o.position.x=o.x}
+    if(Math.hypot(S.x-o.x,(S.z-o.z)*.7)<o.r+.9){sailHurt(o.drift!==undefined&&o.r<1?'통에 부딪혔어요! 하트 −1':'암초에 부딪혔어요! 하트 −1');S.spd*=.3}}
+  for(const c of S.coins)if(!c.got&&Math.hypot(S.x-c.x,S.z-c.z)<2.2){c.got=true;c.o.visible=false;S.got+=5;SND.coin();sailHud()}
+  if(S.si>=S.stops.length&&S.phase==='sail'&&S.z<=S.fz+4){S.phase='done';S.spd=0;play('Wave');banner('항해 완료!',1500);setTimeout(()=>{save.bonus+=S.got;store();sailCardHide();s2end()},1400)}
+}
+function sailRender(dt){
+  const S=SG;heroMixer.update(dt);
+  const bob=Math.sin(S.t*2)*.12,roll=-S.vx*.03+Math.sin(S.t*1.4)*.04;
+  S.boat.position.set(S.x,WY+bob,S.z);S.boat.rotation.set(Math.sin(S.t*1.7)*.025,S.spin>0?(1.4-S.spin)/1.4*Math.PI*2:-S.vx*.04,roll);
+  hero.position.set(S.x,WY+bob+HEROY,S.z+.4);hero.rotation.y=Math.PI+(S.spin>0?S.boat.rotation.y:0);
+  hero.visible=!(S.inv>0&&Math.floor(S.inv*12)%2);
+  const tx=S.x*.7,tz=S.z+14;
+  camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*4);camera.position.y+=(WY+8.5-camera.position.y)*Math.min(1,dt*3);
+  camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*5);
+  if(S.shake>0){camera.position.x+=rf(-.25,.25);camera.position.y+=rf(-.2,.2)}
+  camera.lookAt(S.x*.8,WY+1.5,S.z-14);
+  sun.position.set(S.x+8,16,S.z+6);sun.target.position.set(S.x,0,S.z-3);
+  waves(S.t,camera.position.x,S.z-30);
+  for(const c of S.coins)if(!c.got){c.o.rotation.y+=dt*2.4}
+  for(const s of S.stops)if(s.buoy){s.buoy.position.y=WY+Math.sin(S.t*2+s.z)*.15;s.buoy.children[2].lookAt(camera.position.x,s.buoy.position.y+3,camera.position.z)}
+  world.children.forEach(o=>{if(o.userData.bob!==undefined){o.position.y=o.userData.by+Math.sin(S.t+o.userData.bob)*.25}});
+  sharks.forEach(s=>{s.mx.update(dt);const a=S.t*.5+s.ph;s.o.position.set(s.side*17+Math.cos(a)*4,WY-.75,S.z-16+Math.sin(a)*4);s.o.rotation.y=-a});
+  renderer.render(scene,camera);
+}
+function sailFail(){
+  s2box(`<h2>배가 부서졌어요 🌊</h2><p>하트가 모두 사라졌어요.<br>암초와 통을 피해서 다시 항해해요!</p>
+   <div class="btns"><button class="go" id="sre">다시 항해</button><button class="back" id="sgo">보물 지도로</button></div>`);
+  $('#sre').onclick=()=>s2open(S2G.i);$('#sgo').onclick=()=>{$('#ov').classList.remove('show');toMap()};
+}
+/* 7차시: 회전판 만들기 관문 */
+function spinnerEvent(){
+  const T=pick([['1/2',2],['1/4',1],['3/4',3],['0',0],['1',4]]);let cells=[0,0,0,0],tries=0;
+  const draw=()=>{
+    const P=(k,c)=>{const a0=k*Math.PI/2-Math.PI/2,a1=a0+Math.PI/2;return `<path data-c="${k}" d="M100 100 L${100+90*Math.cos(a0)} ${100+90*Math.sin(a0)} A90 90 0 0 1 ${100+90*Math.cos(a1)} ${100+90*Math.sin(a1)}Z" fill="${c?'#e0413a':'#4da3e8'}" stroke="#fff" stroke-width="4" style="cursor:pointer"/>`};
+    sailCard(`<b>회전판 관문</b><p class="qq" style="margin:6px 0">화살이 <b style="color:#e0413a">빨강</b>에 멈출 가능성이 <b>${T[0]}</b>이 되도록 회전판을 색칠하세요.<br><small>칸을 누르면 빨강↔파랑이 바뀌어요.</small></p>
+      <div class="spinwrap"><svg viewBox="0 0 200 200" id="spin">${cells.map((c,k)=>P(k,c)).join('')}<circle cx="100" cy="100" r="8" fill="#2b1d12"/></svg><div class="arrow">▼</div></div>
+      <div class="btns"><button class="go" id="spGo">돌려서 확인!</button></div><div id="spRes"></div>`,'event');
+    document.querySelectorAll('#spin [data-c]').forEach(p=>p.onclick=()=>{cells[+p.dataset.c]^=1;draw()});
+    $('#spGo').onclick=check;
+  };
+  const check=()=>{
+    tries++;const red=sum(cells),ok=red===T[1];
+    const k=ri(0,3),svg=$('#spin');svg.style.transition='transform 1.6s cubic-bezier(.2,.8,.2,1)';svg.style.transform=`rotate(${720+(3-k)*90+45-45}deg)`;
+    $('#spGo').disabled=true;SND.open();
+    setTimeout(()=>{
+      if(ok){SG.got+=20;sailHud();SND.ok();$('#spRes').innerHTML=`<p><b>회전판 완성! 🪙+20</b><br>4칸 중 빨강 ${red}칸이니까 가능성은 ${T[0]}이에요.</p><div class="btns"><button class="go" id="spN">항해 계속</button></div>`;$('#spN').onclick=sailNext}
+      else{SND.bad();$('#spRes').innerHTML=`<p><b>다시 해 봐요!</b> 지금은 4칸 중 빨강이 ${red}칸이라 가능성이 ${['0','1/4','1/2','3/4','1'][red]}이에요.${tries>=2?`<br>힌트: ${T[0]}이 되려면 빨강이 ${T[1]}칸이어야 해요.`:''}</p><div class="btns"><button class="go" id="spR">다시 색칠하기</button></div>`;$('#spR').onclick=draw}
+    },1700);
+  };
+  draw();
+}
+/* 8차시: 동전 실험 섬 — 금화 걸기 */
+function betEvent(){
+  let round=0;
+  const step1=()=>sailCard(`<b>동전 실험 섬</b><p class="qq" style="margin:6px 0">동전을 <b>10번</b> 던지면 앞면이 몇 번 나올까요? 예상하는 곳에 <b>금화 10개</b>를 걸어 보세요!</p>
+     <div class="btns">${['0~2번','3~7번','8~10번'].map((t,k)=>`<button class="go" data-b="${k}">${t}</button>`).join('')}</div>`,'event');
+  const flip=b=>{
+    const r=Array.from({length:10},()=>Math.random()<.5),h=r.filter(Boolean).length,k=h<=2?0:h<=7?1:2,win=k===b;
+    sailCard(`<b>동전 10번 던지기</b><div class="coins">${r.map((x,i)=>`<span style="animation-delay:${i*.12}s">${x?'앞':'뒤'}</span>`).join('')}</div>
+      <p>앞면 <b>${h}번</b>, 뒷면 <b>${10-h}번</b>! ${win?'예상 적중! 🪙+20':'예상이 빗나갔어요. 금화 −10'}</p>
+      <p class="tip">앞면이 나올 가능성은 1/2이라 5번 근처가 가장 많이 나와요. 하지만 딱 5번이 아닐 때도 많아요.</p>
+      <div class="btns"><button class="go" id="b100">100번 던져 보기</button></div>`,'event');
+    SG.got=Math.max(0,SG.got+(win?20:-10));sailHud();win?SND.ok():SND.bad();
+    $('#b100').onclick=()=>{let hh=0;for(let i=0;i<100;i++)if(Math.random()<.5)hh++;
+      sailCard(`<b>동전 100번 던지기</b><div class="bar100"><span style="width:${hh}%">앞 ${hh}</span><span style="width:${100-hh}%">뒤 ${100-hh}</span></div>
+        <p>앞면 <b>${hh}번</b> (${hh}%) — 많이 던질수록 앞면 비율이 <b>반(50%)</b>에 가까워져요.</p>
+        <div class="btns"><button class="go" id="bN">항해 계속</button></div>`,'event');$('#bN').onclick=sailNext};
+  };
+  step1();document.querySelectorAll('#sailq [data-b]').forEach(b=>b.onclick=()=>flip(+b.dataset.b));
+}
+const SHIPROT=Math.PI/2,HEROY=1.0;
+
 
 
 function drawIsle(){}
@@ -796,6 +999,7 @@ async function startStage(i){
   const sk=skinOf(save.skin);
   if(!LIB[sk.file]){$('#load').innerHTML='<span>캐릭터 옷 갈아입는 중…</span>';try{await ensure(sk.file)}catch(e){save.skin='captain'}}
   if(!hero||hero.userData.file!==skinOf(save.skin).file)setHero(skinOf(save.skin).file);
+  sailClear();
   const st=STAGES[i],L=buildLevel(i,st.n),pk=perks();
   G={i,st,L,pk,maxh:pk.maxh,hearts:pk.maxh,shield:pk.shield,alt:0,gems:0,combo:0,gate:0,mode:'run',t:0,shake:0,
      p:{x:0,y:L.plats[0].y+.1,z:-2,vx:0,vy:0,vz:0,ground:false,coy:0,jb:0,inv:0,face:Math.PI,air:1,on:null},
@@ -956,6 +1160,7 @@ function loop(now){
   requestAnimationFrame(loop);
   const dt=clamp((now-last)/1000,0,.05);last=now;
   if($('#vPlay').classList.contains('hide')){pvRender(dt);return}
+  if(SG){if(SG.phase!=='done'&&SG.phase!=='over')sailUpdate(dt);else SG.t+=dt;sailRender(dt);return}
   if(!G)return;
   if(G.mode==='run')update(dt);else G.t+=dt;
   render(dt);
@@ -1083,13 +1288,17 @@ function ov(html){
   if(go){go.onclick=()=>{$('#ov').classList.remove('show');toMap()};go.focus()}
   if(re)re.onclick=()=>{$('#ov').classList.remove('show');startStage(G.i)};
 }
-function toMap(){SND.stop();if(G)G.mode='over';$('#qp').classList.remove('show');$('#vPlay').classList.add('hide');$('#vMap').classList.remove('hide');drawMap()}
+function sailClear(){if(SG){scene.remove(SG.boat);SG=null}$('#stage').classList.remove('sailing');sailCardHide();tentacles.forEach(t=>t.o.visible=true)}
+function toMap(){SND.stop();if(G)G.mode='over';sailClear();$('#qp').classList.remove('show');$('#vPlay').classList.add('hide');$('#vMap').classList.remove('hide');drawMap()}
 
 /* ---------- 조작 ---------- */
 const KMAP={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d',' ':'j'};
 const jumpDown=()=>{if(!keys.j&&G)G.p.jb=.15;keys.j=true};
+const playing=()=>(G&&G.mode==='run')||(SG&&(SG.phase==='sail'||SG.phase==='steer'));
 document.addEventListener('keydown',e=>{
-  if(!G||G.mode!=='run'||e.target.tagName==='INPUT')return;
+  if(e.target.tagName==='INPUT')return;
+  if(SG&&SG.phase==='read'&&e.key===' '){e.preventDefault();sailGo();return}
+  if(!playing())return;
   const k=KMAP[e.key];if(!k)return;e.preventDefault();
   if(k==='j')jumpDown();else keys[k]=1;
 });
@@ -1105,8 +1314,8 @@ function joyMove(e){
   let dx=e.clientX-r.left-R,dy=e.clientY-r.top-R;const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}
   knob.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/R;joy.y=dy/R;
 }
-joyEl.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;joyEl.setPointerCapture(e.pointerId);if(G&&G.mode==='run')joyMove(e)});
-joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId&&G&&G.mode==='run')joyMove(e)});
+joyEl.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;joyEl.setPointerCapture(e.pointerId);if(playing())joyMove(e)});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId&&playing())joyMove(e)});
 for(const ev of ['pointerup','pointercancel'])joyEl.addEventListener(ev,knobReset);
 
 $('#camps').addEventListener('click',e=>{const b=e.target.closest('.camp');if(!b||b.disabled)return;startStage(+b.dataset.i)});
