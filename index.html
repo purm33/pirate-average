@@ -478,7 +478,7 @@ async function sailStart(stops){
   // 배
   const boat=new THREE.Group();scene.add(boat);
   const SL=LIB.Ship_Small,sk2=6.5/Math.max(SL.size.x,SL.size.y,SL.size.z),ship=SL.scene.clone(true);ship.scale.setScalar(sk2);
-  ship.position.set(-(SL.box.min.x+SL.size.x/2)*sk2,-SL.box.min.y*sk2-1.1,-(SL.box.min.z+SL.size.z/2)*sk2);
+  ship.position.set(-(SL.box.min.x+SL.size.x/2)*sk2,-SL.box.min.y*sk2-SHIPSINK,-(SL.box.min.z+SL.size.z/2)*sk2);
   const ori=new THREE.Group();ori.rotation.y=SHIPROT;ori.add(ship);boat.add(ori);
   if(SG&&SG.boat)scene.remove(SG.boat);
   SG={stops,si:0,boat,ori,x:0,z:0,vx:0,spd:0,obs,coins,fz,phase:'sail',hearts:5,maxh:5,inv:0,t:0,got:0,spin:0,shake:0,card:0};
@@ -536,7 +536,7 @@ function sailRender(dt){
   const S=SG;heroMixer.update(dt);
   const bob=Math.sin(S.t*2)*.12,roll=-S.vx*.03+Math.sin(S.t*1.4)*.04;
   S.boat.position.set(S.x,WY+bob,S.z);S.boat.rotation.set(Math.sin(S.t*1.7)*.025,S.spin>0?(1.4-S.spin)/1.4*Math.PI*2:-S.vx*.04,roll);
-  hero.position.set(S.x,WY+bob+HEROY,S.z+.4);hero.rotation.y=Math.PI+(S.spin>0?S.boat.rotation.y:0);
+  hero.position.set(S.x,WY+bob+HEROY,S.z+.9);hero.rotation.y=Math.PI+(S.spin>0?S.boat.rotation.y:0);
   hero.visible=!(S.inv>0&&Math.floor(S.inv*12)%2);
   const tx=S.x*.7,tz=S.z+14;
   camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*4);camera.position.y+=(WY+8.5-camera.position.y)*Math.min(1,dt*3);
@@ -597,7 +597,7 @@ function betEvent(){
   };
   step1();document.querySelectorAll('#sailq [data-b]').forEach(b=>b.onclick=()=>flip(+b.dataset.b));
 }
-const SHIPROT=Math.PI/2,HEROY=1.0;
+const SHIPROT=Math.PI/2,SHIPSINK=.35,HEROY=1.95;
 
 
 
