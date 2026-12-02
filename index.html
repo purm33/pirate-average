@@ -556,12 +556,11 @@ function sailUpdate(dt){
   // 큰 파도: 왼쪽 또는 오른쪽 절반을 덮치며 다가와요
   if(S.wv.on){
     if(S.phase==='sail'){S.wv.t-=dt;if(S.wv.t<=0){S.wv.t=rf(...S.wv.gap);const side=Math.random()<.5?-1:1,m=new THREE.Group();
-      const crest=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,15,16,1,false,0,Math.PI),new THREE.MeshStandardMaterial({color:0x2f9fd0,roughness:.3,transparent:true,opacity:.92,flatShading:true}));crest.rotation.z=Math.PI/2;m.add(crest);
-      const foam=new THREE.Mesh(new THREE.BoxGeometry(15,.35,.9),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}));foam.position.set(0,2.2,0);foam.scale.set(1,1.4,1.6);m.add(foam);
+      m.add(waveMesh());
       m.position.set(side*7.2,WY,S.z-42);m.scale.y=.2;world.add(m);S.wv.list.push({m,side,z:S.z-42});
       banner(side<0?'큰 파도! 왼쪽에서 와요 → 오른쪽으로!':'큰 파도! 오른쪽에서 와요 ← 왼쪽으로!',1600);SND.rumble()}}
     const mv2=S.phase==='sail'||S.phase==='steer';
-    for(const w of S.wv.list){if(!mv2)continue;w.z+=14*dt;w.m.position.z=w.z;w.m.scale.y=Math.min(1.6,w.m.scale.y+dt*1.4);
+    for(const w of S.wv.list){w.m.children[0].children.forEach((f,k)=>{if(f.userData.b!==undefined)f.position.y=f.userData.h+Math.sin(S.t*6+f.userData.b)*.18});if(!mv2)continue;w.z+=14*dt;w.m.position.z=w.z;w.m.scale.y=Math.min(1.15,w.m.scale.y+dt*1.2);
       if(!w.hit&&w.z>=S.z-1&&w.z<=S.z+2){w.hit=true;if(Math.sign(S.x||.01)===w.side||Math.abs(S.x)<1.5){sailHurt('파도에 덮쳤어요! 하트 −1');S.vx=-w.side*12;S.spd*=.4;SND.splash()}}
       if(w.z>S.z+20){world.remove(w.m);w.done=true}}
     S.wv.list=S.wv.list.filter(w=>!w.done);
@@ -606,6 +605,30 @@ function sailFail(){
   s2box(`<h2>배가 부서졌어요 🌊</h2><p>하트가 모두 사라졌어요.<br>암초·파도·바다 괴물을 피해서 다시 항해해요!</p>
    <div class="btns"><button class="go" id="sre">다시 항해</button><button class="back" id="sgo">보물 지도로</button></div>`);
   $('#sre').onclick=()=>s2open(S2G.i);$('#sgo').onclick=()=>{$('#ov').classList.remove('show');toMap()};
+}
+/* 말려 올라가는 큰 파도 모양 */
+let WAVEGEO=null;
+const WTAPER=x=>.12+.88*Math.pow(Math.sin(Math.PI*clamp((x+7.5)/15,0,1)),.55);
+function waveMesh(){
+  if(!WAVEGEO){
+    const sh=new THREE.Shape();const P=[[-5,0],[-3.4,.5],[-1.9,1.5],[-.6,2.6],[.5,3.2],[1.4,3.15],[1.9,2.75],[1.75,2.35],[1.35,2.2],[1.1,1.6],[1.2,.8],[1.7,0]];
+    sh.moveTo(P[0][0],P[0][1]);for(const [x,y] of P.slice(1))sh.lineTo(x,y);sh.lineTo(P[0][0],P[0][1]);
+    const body=new THREE.ExtrudeGeometry(sh,{depth:15,bevelEnabled:false,steps:18});body.rotateY(-Math.PI/2);body.translate(7.5,0,0);
+    const pos=body.attributes.position,col=[];
+    for(let i=0;i<pos.count;i++){const f=WTAPER(pos.getX(i));pos.setY(i,pos.getY(i)*f);pos.setZ(i,pos.getZ(i)*(.55+.45*f))}
+    body.computeVertexNormals();const c1=new THREE.Color(0x0f6f9e),c2=new THREE.Color(0x56c8ee);
+    for(let i=0;i<pos.count;i++){const t=clamp(pos.getY(i)/3.2,0,1);const c=c1.clone().lerp(c2,t);col.push(c.r,c.g,c.b)}
+    body.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    WAVEGEO=body;
+  }
+  const g=new THREE.Group();
+  g.add(new THREE.Mesh(WAVEGEO,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.05,flatShading:true})));
+  const foamM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true});
+  for(let k=0;k<22;k++){const f=new THREE.Mesh(new THREE.IcosahedronGeometry(rf(.35,.7),0),foamM);
+    const x=-7.3+k*(14.6/21),tf=WTAPER(x);f.position.set(x,3.05*tf,rf(.6,1.6)*(.55+.45*tf));f.scale.setScalar(.4+.6*tf);f.userData.b=rf(0,6);f.userData.h=3.05*tf;g.add(f)}
+  for(let k=0;k<14;k++){const f=new THREE.Mesh(new THREE.IcosahedronGeometry(rf(.25,.45),0),foamM);
+    f.position.set(rf(-7.3,7.3),rf(.1,.5),rf(1.6,2.6));g.add(f)}
+  return g;
 }
 /* 7차시: 회전판 만들기 관문 */
 function spinnerEvent(){
