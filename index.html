@@ -125,7 +125,7 @@ td.q{color:var(--flag);font-family:Jua;font-size:22px}
 .sailq .tip{font-size:14px;color:var(--soft);margin:6px 0}
 .sailq.mini{top:56px;width:min(560px,72%);padding:6px 12px;font-size:15px;opacity:.95}.sailq.mini .lanes{margin:4px 0}.sailq.mini .lanes span{font-size:14px;padding:1px 8px}.sailq.mini .qq{font-size:15px}.sailq.mini .tip{display:none}
 .sailq.event{top:50%;transform:translate(-50%,-50%)}
-.stage.sailing .jbtn{display:none}.stage.sailing .help::after{content:' (배: ←→ 조종, ↑ 빠르게, ↓ 천천히)'}
+.stage.sailing .jbtn{display:none}.stage.sailing .help::after{content:' (배: ↑ 누르는 동안 앞으로, ↓ 뒤로, ←→ 조종)'}
 .spinwrap{position:relative;width:190px;margin:4px auto}.spinwrap svg{width:190px;height:190px;display:block}
 .spinwrap .arrow{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:26px;color:#2b1d12}
 .coins{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
@@ -504,7 +504,7 @@ async function sailStart(stops){
     const n=900,rg=new THREE.BufferGeometry(),ra=new Float32Array(n*3);for(let k=0;k<n;k++){ra[k*3]=rf(-22,22);ra[k*3+1]=rf(-2,18);ra[k*3+2]=rf(-30,16)}
     rg.setAttribute('position',new THREE.BufferAttribute(ra,3));SG.rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0xdfe8f0,size:.09,transparent:true,opacity:.8}));scene.add(SG.rain)}
   $('#vMap').classList.add('hide');$('#vPlay').classList.remove('hide');$('#stage').classList.add('sailing');
-  $('#hName').textContent=`항해 · ${S2G.i+5}차시`;sailHud();banner(['출항! 문제 부표를 찾아가요','해류를 조심해요!','해류에 움직이는 관문까지!','폭풍 속 해류와 움직이는 관문!'][S2G.i],1600);
+  $('#hName').textContent=`항해 · ${S2G.i+5}차시`;sailHud();banner(['출항! ↑ 키를 누르고 있으면 앞으로 가요','해류를 조심해요!','해류에 움직이는 관문까지!','폭풍 속 해류와 움직이는 관문!'][S2G.i],1600);
   hero.visible=true;heroMixer.stopAllAction();heroCur='';play('Idle',0);heroMixer.update(0);
   camera.position.set(0,8,14);resize();SND.start(S2G.i>=2?'chase':'sail');last=performance.now();
 }
@@ -546,9 +546,9 @@ function sailUpdate(dt){
   const S=SG;S.t+=dt;if(S.inv>0)S.inv-=dt;if(S.shake>0)S.shake-=dt;if(S.card>0){S.card-=dt;if(S.card<=0&&S.phase==='sail')sailCardHide()}
   const steer=(keys.r-keys.l)+joy.x,thr=(keys.u-keys.d)-joy.y;
   const stop=S.stops[S.si],moving=S.phase==='sail'||S.phase==='steer';
-  let target=0;if(moving)target=clamp(9+thr*4,4.5,13);
-  if(S.spin>0){S.spin-=dt;target=3}
-  S.spd+=(target-S.spd)*Math.min(1,dt*2.5);
+  let target=0;if(moving)target=thr>.15?9+Math.min(thr,1.6)*2.5:thr<-.15?-3.5:0;
+  if(S.spin>0){S.spin-=dt;target=Math.min(target,3)}
+  S.spd+=(target-S.spd)*Math.min(1,dt*(target===0?1.8:2.5));
   S.vx+=((moving?steer*9:0)-S.vx)*Math.min(1,dt*4);
   const cur=moving?curNow():0;
   S.x=clamp(S.x+(S.vx+cur)*dt,-13.5,13.5);S.z-=S.spd*dt;
