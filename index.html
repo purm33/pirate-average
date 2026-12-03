@@ -125,7 +125,7 @@ td.q{color:var(--flag);font-family:Jua;font-size:22px}
 .sailq .tip{font-size:14px;color:var(--soft);margin:6px 0}
 .sailq.mini{top:56px;width:min(560px,72%);padding:6px 12px;font-size:15px;opacity:.95}.sailq.mini .lanes{margin:4px 0}.sailq.mini .lanes span{font-size:14px;padding:1px 8px}.sailq.mini .qq{font-size:15px}.sailq.mini .tip{display:none}
 .sailq.event{top:50%;transform:translate(-50%,-50%)}
-.stage.sailing .jbtn{display:none}.stage.sailing .help::after{content:' (배: ↑ 누르는 동안 앞으로, ↓ 뒤로, ←→ 조종)'}
+.stage.sailing .jbtn{display:none}.stage.sailing .help::after{content:' (배: ↑ 누르는 동안 앞으로, ↓ 뒤로, ←→ 조종)'}.stage.sailing.auto .help::after{content:' (배: 저절로 앞으로, ↑ 빠르게, ↓ 느리게, ←→ 조종)'}
 .spinwrap{position:relative;width:190px;margin:4px auto}.spinwrap svg{width:190px;height:190px;display:block}
 .spinwrap .arrow{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:26px;color:#2b1d12}
 .coins{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
@@ -390,7 +390,7 @@ const WORDS=['불가능하다','일어나기 어렵다','반반이다','일어�
 const s2sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const s2bag=(b,r)=>`<span style="letter-spacing:2px">${'🔵'.repeat(b)}${'🔴'.repeat(r)}</span>`;
 function s2q1(){return s2sh([[0,3,0],[1,3,1],[1,1,2],[3,1,3],[3,0,4]]).slice(0,4).map(([b,r,a])=>({q:`주머니에 ${s2bag(b,r)}<br>눈을 감고 하나를 꺼낼 때 <b>파란 구슬</b>이 나올 가능성은?`,o:WORDS,a,w:`파란 구슬 ${b}개, 빨간 구슬 ${r}개가 들어 있어요.`}))}
-function s2q2(){return s2sh([[[3,1],[1,3]],[[2,2],[1,3]],[[1,2],[2,1]],[[2,2],[3,3]],[[0,3],[1,3]],[[4,1],[3,2]]]).slice(0,4).map(([A,B])=>{const x=A[0]*(B[0]+B[1]),y=B[0]*(A[0]+A[1]);return{q:`A ${s2bag(...A)}<br>B ${s2bag(...B)}<br>파란 구슬이 나올 가능성이 더 높은 주머니는?`,o:['A 주머니','B 주머니','같아요'],a:x>y?0:x<y?1:2,w:`A는 ${A[0]+A[1]}개 중 파랑 ${A[0]}개, B는 ${B[0]+B[1]}개 중 파랑 ${B[0]}개예요.`}})}
+function s2q2(){return s2sh([[[3,1],[1,3]],[[2,2],[1,3]],[[1,2],[2,1]],[[2,2],[3,3]],[[0,3],[1,3]],[[4,1],[3,2]]]).slice(0,5).map(([A,B])=>{const x=A[0]*(B[0]+B[1]),y=B[0]*(A[0]+A[1]);return{q:`A ${s2bag(...A)}<br>B ${s2bag(...B)}<br>파란 구슬이 나올 가능성이 더 높은 주머니는?`,o:['A 주머니','B 주머니','같아요'],a:x>y?0:x<y?1:2,w:`A는 ${A[0]+A[1]}개 중 파랑 ${A[0]}개, B는 ${B[0]+B[1]}개 중 파랑 ${B[0]}개예요.`}})}
 function s2q3(){const N=['0','1/4','1/2','3/4','1'],F=v=>N.indexOf(v);
  const bag=(b,r,v)=>({q:`주머니에 ${s2bag(b,r)}<br><b>파란 구슬</b>을 꺼낼 가능성을 수로 나타내면?`,o:N,a:F(v),w:`전체 ${b+r}개 중 파랑이 ${b}개예요. ${b}/${b+r}은 ${v}과 같아요.`});
  return s2sh([bag(2,6,'1/4'),bag(6,2,'3/4'),bag(4,4,'1/2'),bag(2,2,'1/2'),bag(0,8,'0'),bag(3,1,'3/4'),
@@ -398,7 +398,7 @@ function s2q3(){const N=['0','1/4','1/2','3/4','1'],F=v=>N.indexOf(v);
   {q:'주사위를 한 번 던질 때 <b>7</b>이 나올 가능성은?',o:N,a:0,w:'주사위에는 7이 없어서 불가능, 즉 0이에요.'},
   {q:'주사위를 한 번 던질 때 <b>6 이하의 수</b>가 나올 가능성은?',o:N,a:4,w:'주사위 눈은 모두 6 이하라서 확실, 즉 1이에요.'},
   {q:'8칸 회전판 중 <b>6칸이 빨강</b>이에요. 빨강에 멈출 가능성은?',o:N,a:3,w:'6/8은 3/4와 같아요.'},
-  {q:'8칸 회전판 중 <b>2칸이 빨강</b>이에요. 빨강에 멈출 가능성은?',o:N,a:1,w:'2/8은 1/4과 같아요.'}]).slice(0,4)}
+  {q:'8칸 회전판 중 <b>2칸이 빨강</b>이에요. 빨강에 멈출 가능성은?',o:N,a:1,w:'2/8은 1/4과 같아요.'}]).slice(0,5)}
 function s2q4(){return s2sh([
  {q:'동전을 5번 던졌더니 <b>모두 앞면</b>이 나왔어요. 6번째에 앞면이 나올 가능성은?',o:['0','1/4','1/2','1'],a:2,w:'앞에서 무엇이 나왔든 동전은 기억하지 못해요. 매번 1/2이에요.'},
  {q:'앞면이 3번 연속 나왔어요. 다음에는 뒷면이 나올 가능성이 더 높을까요?',o:['네, 뒷면이 더 높아요','아니요, 앞면과 같아요'],a:1,w:'던질 때마다 가능성은 똑같이 1/2이에요.'},
@@ -406,7 +406,7 @@ function s2q4(){return s2sh([
  {q:'주머니에 🔵🔵🔴🔴 꺼낸 뒤 다시 넣기를 <b>20번</b> 하면 파랑은 몇 번쯤 나올까요?',o:['5번쯤','10번쯤','15번쯤','20번'],a:1,w:'파랑이 나올 가능성이 1/2이라 20번의 반, 10번쯤이에요.'},
  {q:'주머니에 🔵🔴🔴🔴 꺼낸 뒤 다시 넣기를 <b>40번</b> 하면 파랑은 몇 번쯤 나올까요?',o:['10번쯤','20번쯤','30번쯤','40번'],a:0,w:'파랑이 나올 가능성이 1/4이라 40번의 1/4, 10번쯤이에요.'},
  {q:'동전을 10번 던지면 앞면이 반드시 5번 나올까요?',o:['네, 반드시 5번이에요','아니요, 5번과 다를 수 있어요'],a:1,w:'가능성이 같아도 실제 횟수는 조금씩 달라질 수 있어요.'},
- {q:'동전을 던지는 횟수를 아주 많이 늘리면 앞면이 나온 비율은?',o:['점점 1/2에 가까워져요','점점 0에 가까워져요','점점 1에 가까워져요'],a:0,w:'많이 던질수록 앞면 비율이 반반에 가까워져요.'}]).slice(0,4)}
+ {q:'동전을 던지는 횟수를 아주 많이 늘리면 앞면이 나온 비율은?',o:['점점 1/2에 가까워져요','점점 0에 가까워져요','점점 1에 가까워져요'],a:0,w:'많이 던질수록 앞면 비율이 반반에 가까워져요.'}]).slice(0,5)}
 const S2=[{t:'가능성을 말로 표현해요',d:'불가능하다부터 확실하다까지',mk:s2q1},{t:'가능성을 비교해요',d:'어느 주머니가 더 가능성이 높을까?',mk:s2q2},{t:'가능성을 수로 나타내요',d:'0, 1/4, 1/2, 3/4, 1로 표현해요',mk:s2q3},{t:'여러 번 던져 볼까요',d:'동전 던지기 실험',mk:s2q4}];
 let S2G={};
 function drawStage2(){const el=$('#s2');if(!el)return;const open=TEACH||main5().every(x=>x>0);
@@ -472,10 +472,12 @@ async function sailStart(stops){
       gates.push(s);z=gz;
     }
     // 다음 정류장까지: 암초·통·금화
-    const z0=z-8,z1=z-40,nObs=2+(S2G.i===2?1:0)+ri(0,1);
+    const z0=z-8,z1=z-34,nObs=S2G.i===0?2+ri(0,1):[0,4,4,4][S2G.i]+ri(0,1);
     for(let k2=0;k2<nObs;k2++){const oz=z0-(k2+.5)*(z0-z1)/nObs+rf(-2,2),ox=rf(-11,11),rock=Math.random()<.6;
       const o=rock?place('Environment_Rock_'+ri(1,3),{x:ox,y:WY-1.2,z:oz,fit:rf(2.6,3.6),ry:rf(0,6)}):place('Prop_Barrel',{x:ox,y:WY-.5,z:oz,fit:1.4,ry:rf(0,6)});
       obs.push({o,x:ox,z:oz,r:rock?1.6:.9,drift:rock?0:rf(-1.5,1.5),bx:ox})}
+    if(S2G.i>=1)for(let k2=0;k2<[0,2,2,2][S2G.i];k2++){const oz=rf(z1,z0),ox=rf(-11,11),o=place('Prop_Bomb',{x:ox,y:WY-.35,z:oz,fit:1.5,ry:rf(0,6)});
+      obs.push({o,x:ox,z:oz,r:.9,drift:rf(-2.2,2.2),bx:ox,bomb:true})}
     for(let k2=0;k2<5;k2++){const cz=rf(z1,z0),cx=rf(-11,11);coins.push({o:place('UI_Gold',{x:cx,y:WY+.6,z:cz,h:.9}),x:cx,z:cz})}
     z=z1-6;
   });
@@ -498,13 +500,16 @@ async function sailStart(stops){
   SG.wv={on:false,t:rf(5,7),gap:[0,[9,12],[7,10],[5,8]][S2G.i],list:[]};
   SG.sh={on:S2G.i>=1,t:rf(6,8),gap:[0,[10,13],[7,10],[6,9]][S2G.i],rel:[0,9,10,11][S2G.i],list:[]};
   SG.kr={on:S2G.i===3,t:rf(4,6),list:[]};
+  SG.cn={on:S2G.i>=2,t:rf(3,4),list:[],ship:null,side:Math.random()<.5?-1:1};
+  if(SG.cn.on){const sh=place('Ship_Large',{h:10,parent:scene,ry:0});SG.cn.ship=sh}
+  SG.sk={on:S2G.i===3,t:rf(5,7),list:[]};
   if(false){SG.streaks=[];const sg=new THREE.PlaneGeometry(2.2,.18),sm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false});
     for(let zz=-10;zz>fz;zz-=4)for(let q=0;q<3;q++){const m=new THREE.Mesh(sg,sm);m.rotation.x=-Math.PI/2;m.position.set(0,WY+.45,zz+rf(-1.5,1.5));m.userData.x=rf(0,28);world.add(m);SG.streaks.push(m)}}
   if(S2G.i===3){SG.storm=true;SG.lt=rf(3,5);WAMP=2.3;scene.fog.color.set(0x7d8c99);scene.fog.near=8;scene.fog.far=62;scene.background=STORMSKY;hemi.intensity=.7;sun.intensity=.9;
     const n=900,rg=new THREE.BufferGeometry(),ra=new Float32Array(n*3);for(let k=0;k<n;k++){ra[k*3]=rf(-22,22);ra[k*3+1]=rf(-2,18);ra[k*3+2]=rf(-30,16)}
     rg.setAttribute('position',new THREE.BufferAttribute(ra,3));SG.rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0xdfe8f0,size:.09,transparent:true,opacity:.8}));scene.add(SG.rain)}
-  $('#vMap').classList.add('hide');$('#vPlay').classList.remove('hide');$('#stage').classList.add('sailing');
-  $('#hName').textContent=`항해 · ${S2G.i+5}차시`;sailHud();banner(['출항! ↑ 키를 누르고 있으면 앞으로 가요','해류를 조심해요!','해류에 움직이는 관문까지!','폭풍 속 해류와 움직이는 관문!'][S2G.i],1600);
+  $('#vMap').classList.add('hide');$('#vPlay').classList.remove('hide');$('#stage').classList.add('sailing');$('#stage').classList.toggle('auto',S2G.i>=1);
+  $('#hName').textContent=`항해 · ${S2G.i+5}차시`;sailHud();banner(['출항! ↑ 키를 누르고 있으면 앞으로 가요','배가 저절로 가요! 폭탄과 상어를 조심해요','적 해적선이 대포를 쏴요!','폭풍 속 해골 해적과 거대 문어!'][S2G.i],1800);
   hero.visible=true;heroMixer.stopAllAction();heroCur='';play('Idle',0);heroMixer.update(0);
   camera.position.set(0,8,14);resize();SND.start(S2G.i>=2?'chase':'sail');last=performance.now();
 }
@@ -519,11 +524,13 @@ function sailArrive(s){
   SG.spd=0;
   if(SG.sh){SG.sh.list.forEach(c=>scene.remove(c.o));SG.sh.list=[];SG.sh.t=Math.max(SG.sh.t,4)}
   if(SG.kr){SG.kr.list.forEach(k=>{scene.remove(k.o);world.remove(k.ring)});SG.kr.list=[];SG.kr.t=Math.max(SG.kr.t,4)}
+  if(SG.cn){SG.cn.list.forEach(c=>{world.remove(c.ring);scene.remove(c.ball)});SG.cn.list=[];SG.cn.t=Math.max(SG.cn.t,3)}
+  if(SG.sk){SG.sk.list.forEach(b=>scene.remove(b.g));SG.sk.list=[];SG.sk.t=Math.max(SG.sk.t,4)}
   $('#warn').classList.remove('show');
   if(s.type==='q'){
     SG.phase='read';
     sailCard(`<div class="qq">${s.q.q}</div><div class="lanes">${s.q.o.map((o,j)=>`<span>${o}</span>`).join('')}</div>
-      <p class="tip">앞에 보기마다 물길이 있어요. <b>정답 물길</b>로 배를 몰아 통과하세요!${s.cur?`<br>🌊 <b>해류 주의!</b> 물살이 배를 ${s.cur>0?'오른쪽 →':'← 왼쪽'}으로 밀어요. 반대로 조종하며 버티세요.`:''}${s.mv?'<br>↔ <b>움직이는 관문!</b> 관문이 좌우로 미끄러져요. 정답 물길을 따라가세요.':''}${SG.sh&&SG.sh.on?'<br>🦈 <b>상어 주의!</b> 앞에서 돌진해 오면 옆으로 피하세요.':''}${SG.kr&&SG.kr.on?'<br>🐙 <b>빨간 원</b>에서는 문어 다리가 솟아요. 피해서 가세요.':''}${SG.storm?'<br>⛈ <b>폭풍과 안개!</b> 팻말이 가까이 와야 보여요. 보기 순서(왼쪽→오른쪽)를 기억하세요.':''}</p><button class="go" id="sailgo">출발! (스페이스)</button>`);
+      <p class="tip">앞에 보기마다 물길이 있어요. <b>정답 물길</b>로 배를 몰아 통과하세요!${s.cur?`<br>🌊 <b>해류 주의!</b> 물살이 배를 ${s.cur>0?'오른쪽 →':'← 왼쪽'}으로 밀어요. 반대로 조종하며 버티세요.`:''}${s.mv?'<br>↔ <b>움직이는 관문!</b> 관문이 좌우로 미끄러져요. 정답 물길을 따라가세요.':''}${SG.sh&&SG.sh.on?'<br>🦈 <b>상어 주의!</b> 앞에서 돌진해 오면 옆으로 피하세요.':''}${SG.kr&&SG.kr.on?'<br>🐙 <b>빨간 원</b>에서는 문어 다리가 솟아요. 피해서 가세요.':''}${SG.cn&&SG.cn.on?'<br>💣 <b>적 해적선</b>이 대포를 쏴요. 바다의 빨간 원을 피하세요!':''}${SG.sk&&SG.sk.on?'<br>☠ <b>해골 해적 보트</b>가 옆에서 돌진해요.':''}${S2G.i>=1?'<br>⛵ 배가 저절로 앞으로 가요. ↑ 빠르게, ↓ 느리게.':''}${SG.storm?'<br>⛈ <b>폭풍과 안개!</b> 팻말이 가까이 와야 보여요. 보기 순서(왼쪽→오른쪽)를 기억하세요.':''}</p><button class="go" id="sailgo">출발! (스페이스)</button>`);
     $('#sailgo').onclick=sailGo;
   }else{SG.phase='event';s.type==='spinner'?spinnerEvent():betEvent()}
 }
@@ -546,7 +553,7 @@ function sailUpdate(dt){
   const S=SG;S.t+=dt;if(S.inv>0)S.inv-=dt;if(S.shake>0)S.shake-=dt;if(S.card>0){S.card-=dt;if(S.card<=0&&S.phase==='sail')sailCardHide()}
   const steer=(keys.r-keys.l)+joy.x,thr=(keys.u-keys.d)-joy.y;
   const stop=S.stops[S.si],moving=S.phase==='sail'||S.phase==='steer';
-  let target=0;if(moving)target=thr>.15?9+Math.min(thr,1.6)*2.5:thr<-.15?-3.5:0;
+  let target=0;if(moving)target=S2G.i>=1?(thr>.15?11.5:thr<-.15?5:8.5):(thr>.15?9+Math.min(thr,1.6)*2.5:thr<-.15?-3.5:0);
   if(S.spin>0){S.spin-=dt;target=Math.min(target,3)}
   S.spd+=(target-S.spd)*Math.min(1,dt*(target===0?1.8:2.5));
   S.vx+=((moving?steer*9:0)-S.vx)*Math.min(1,dt*4);
@@ -583,6 +590,30 @@ function sailUpdate(dt){
     const near=S.sh.list.some(c=>!c.hit&&S.z-c.z<16&&S.z-c.z>0);const w=$('#warn');
     if(near){w.textContent='🦈 상어가 와요! 옆으로 피하세요';w.classList.add('show')}else w.classList.remove('show');
   }
+  // 7·8차시 적 해적선: 옆에서 따라오며 대포를 쏴요 (빨간 원 = 떨어질 자리)
+  if(S.cn.on){
+    if(S.phase==='sail'){S.cn.t-=dt;if(S.cn.t<=0){S.cn.t=rf(2.8,4.2);
+      const tx=clamp(S.x+rf(-2.5,2.5),-12,12),tz=S.z-S.spd*1.5-rf(0,3);
+      const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,2,24),new THREE.MeshBasicMaterial({color:0xff2a1a,transparent:true,opacity:.9,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(tx,WY+.5,tz);world.add(ring);
+      const ball=place('Prop_CannonBall',{fit:.9,parent:scene});const sx=S.cn.side*16,sz=S.z-16;ball.position.set(sx,WY+3,sz);
+      S.cn.list.push({ring,ball,x:tx,z:tz,sx,sz,t:0});SND.boom(.35)}}
+    for(const c of S.cn.list){if(!go)continue;c.t+=dt;const a=clamp(c.t/1.5,0,1);
+      c.ball.position.set(c.sx+(c.x-c.sx)*a,WY+3+Math.sin(a*Math.PI)*9-a*3,c.sz+(c.z-c.sz)*a);c.ring.scale.setScalar(1+Math.sin(c.t*12)*.07);
+      if(a>=1&&!c.done){c.done=true;SND.boom(.9);SND.splashSmall();if(Math.hypot(S.x-c.x,S.z-c.z)<2.3)sailHurt('쾅! 대포알에 맞았어요 하트 −1');world.remove(c.ring);scene.remove(c.ball)}}
+    S.cn.list=S.cn.list.filter(c=>!c.done);
+  }
+  // 8차시 해골 해적 보트: 옆에서 비스듬히 돌진해요
+  if(S.sk.on){
+    if(S.phase==='sail'){S.sk.t-=dt;if(S.sk.t<=0){S.sk.t=rf(5,7);const side=Math.random()<.5?-1:1;
+      const g=new THREE.Group();const SL2=LIB.Ship_Small,k2=4.5/Math.max(SL2.size.x,SL2.size.y,SL2.size.z),bt=SL2.scene.clone(true);bt.scale.setScalar(k2);
+      bt.position.set(-(SL2.box.min.x+SL2.size.x/2)*k2,-SL2.box.min.y*k2-.35,-(SL2.box.min.z+SL2.size.z/2)*k2);const ori2=new THREE.Group();ori2.rotation.y=SHIPROT;ori2.add(bt);g.add(ori2);
+      const skel=place('Characters_Skeleton',{h:1.6,parent:g,skinned:true,y:1.2});const mx=new THREE.AnimationMixer(skel),cl=LIB.Characters_Skeleton.anims;const ac=cl.find(a=>/Sword|Attack|Punch/.test(a.name))||cl.find(a=>a.name==='Idle')||cl[0];if(ac)mx.clipAction(ac).play();
+      scene.add(g);S.sk.list.push({g,mx,x:side*16,z:S.z-34,vx:-side*4.5,vz:7});banner('☠ 해골 해적이 돌진해요!',1500);SND.rumble()}}
+    for(const b of S.sk.list){b.mx.update(go?dt:0);if(!go)continue;b.x+=b.vx*dt;b.z+=b.vz*dt;
+      if(!b.hit&&Math.hypot(S.x-b.x,(S.z-b.z)*.8)<2.6){b.hit=true;sailHurt('해골 해적 보트에 부딪혔어요! 하트 −1');S.vx+=(S.x>=b.x?1:-1)*9}
+      if(b.z>S.z+10||Math.abs(b.x)>24){scene.remove(b.g);b.done=true}}
+    S.sk.list=S.sk.list.filter(b=>!b.done);
+  }
   // 8차시 거대 문어: 빨간 원이 생긴 자리에 다리가 솟아올라요
   if(S.kr.on){
     if(S.phase==='sail'){S.kr.t-=dt;if(S.kr.t<=0){S.kr.t=rf(5,7);
@@ -596,8 +627,11 @@ function sailUpdate(dt){
       if(dn>=1){scene.remove(k.o);world.remove(k.ring);k.done=true}}
     S.kr.list=S.kr.list.filter(k=>!k.done);
   }
-  for(const o of S.obs){if(o.drift){o.x=o.bx+Math.sin(S.t*.6+o.z)*o.drift;o.o.position.x=o.x}
-    if(Math.hypot(S.x-o.x,(S.z-o.z)*.7)<o.r+.6){sailHurt(o.drift!==undefined&&o.r<1?'통에 부딪혔어요! 하트 −1':'암초에 부딪혔어요! 하트 −1');S.spd*=.3}}
+  for(const o of S.obs){if(o.gone)continue;if(o.drift){o.x=o.bx+Math.sin(S.t*.6+o.z)*o.drift;o.o.position.x=o.x}
+    if(o.bomb){o.o.position.y=WY-.35+Math.sin(S.t*3+o.z)*.12;o.o.rotation.y+=dt*.5}
+    if(Math.hypot(S.x-o.x,(S.z-o.z)*.7)<o.r+.6){
+      if(o.bomb){if(S.inv<=0){o.gone=true;o.o.visible=false;SND.boom(1);S.shake=.5;sailHurt('펑! 폭탄이 터졌어요 하트 −1')}}
+      else{sailHurt(o.r<1?'통에 부딪혔어요! 하트 −1':'암초에 부딪혔어요! 하트 −1');S.spd*=.3}}}
   for(const c of S.coins)if(!c.got&&Math.hypot(S.x-c.x,S.z-c.z)<2.2){c.got=true;c.o.visible=false;S.got+=5;SND.coin();sailHud()}
   if(S.si>=S.stops.length&&S.phase==='sail'&&S.z<=S.fz+4){S.phase='done';S.spd=0;play('Wave');banner('항해 완료!',1500);setTimeout(()=>{save.bonus+=S.got;store();sailCardHide();s2end()},1400)}
 }
@@ -605,6 +639,8 @@ function sailRender(dt){
   const S=SG;heroMixer.update(dt);
   const bob=Math.sin(S.t*2)*.12,roll=-S.vx*.03+Math.sin(S.t*1.4)*.04;
   for(const g of S.stops)if(g.gg&&g.mv)g.gg.position.x=gateOff(g);
+  if(S.cn&&S.cn.ship){S.cn.ship.position.set(S.cn.side*19,WY-.3+Math.sin(S.t)*.2,S.z-16);S.cn.ship.rotation.set(0,S.cn.side>0?Math.PI:0,Math.sin(S.t*.8)*.04)}
+  for(const b of S.sk?S.sk.list:[]){b.g.position.set(b.x,WY+Math.sin(S.t*2+b.z)*.12,b.z);b.g.rotation.y=Math.atan2(b.vx,b.vz)-Math.PI}
   for(const c of S.sh?S.sh.list:[]){if(S.phase==='sail'||S.phase==='steer')c.mx.update(dt);c.o.position.set(c.x,WY-.35+Math.sin(S.t*4)*.08,c.z);c.o.rotation.y=Math.atan2(S.x-c.x,8)}
   if(S.streaks){const c=curNow();for(const st of S.streaks){st.userData.x=(st.userData.x+c*dt*1.6+60)%28;st.position.x=st.userData.x-14;st.visible=c!==0&&Math.abs(st.position.z-S.z)<45;st.rotation.z=c>0?0:Math.PI}}
   if(S.rain){const a=S.rain.geometry.attributes.position;for(let k=0;k<a.count;k++){let y=a.getY(k)-dt*22;if(y<-2)y+=20;a.setY(k,y)}a.needsUpdate=true;S.rain.position.set(S.x,WY,S.z-8)}
@@ -825,7 +861,7 @@ function waves(t,cx,cz){
 }
 
 /* ---------- 모델 불러오기 ---------- */
-const NAMES=['Characters_Captain_Barbarossa','Characters_Tentacle','Characters_Shark','Ship_Large','Ship_Small','Environment_Dock','Environment_Dock_Broken','Environment_Dock_Pole','Environment_PalmTree_1','Environment_PalmTree_2','Environment_PalmTree_3','Environment_Rock_1','Environment_Rock_2','Environment_Rock_3','UI_Gold','Prop_Chest_Gold','Prop_Barrel','Prop_Skull','Prop_Anchor','Prop_CannonBall','Prop_Cannon'];
+const NAMES=['Characters_Captain_Barbarossa','Characters_Tentacle','Characters_Shark','Ship_Large','Ship_Small','Environment_Dock','Environment_Dock_Broken','Environment_Dock_Pole','Environment_PalmTree_1','Environment_PalmTree_2','Environment_PalmTree_3','Environment_Rock_1','Environment_Rock_2','Environment_Rock_3','UI_Gold','Prop_Chest_Gold','Prop_Barrel','Prop_Skull','Prop_Anchor','Prop_CannonBall','Prop_Cannon','Prop_Bomb','Characters_Skeleton'];
 const LIB={};
 const loader=new GLTFLoader();
 /* 보안 규칙 때문에 data: 주소를 쓸 수 없어서, 모델(JSON)을 페이지 안에서 GLB로 바꿔 읽어요 */
@@ -1427,7 +1463,7 @@ function ov(html){
   if(go){go.onclick=()=>{$('#ov').classList.remove('show');toMap()};go.focus()}
   if(re)re.onclick=()=>{$('#ov').classList.remove('show');startStage(G.i)};
 }
-function sailClear(){if(SG){scene.remove(SG.boat);if(SG.rain)scene.remove(SG.rain);if(SG.sh)SG.sh.list.forEach(c=>scene.remove(c.o));if(SG.kr)SG.kr.list.forEach(k=>scene.remove(k.o));SG=null}$('#warn').classList.remove('show');$('#warn').textContent='문어 다리가 다가와요!';WAMP=1;scene.fog.color.set(0xcdeaf3);scene.fog.near=45;scene.fog.far=175;scene.background=SKYTEX;hemi.intensity=1.5;sun.intensity=2.4;$('#stage').classList.remove('sailing');sailCardHide();tentacles.forEach(t=>t.o.visible=true)}
+function sailClear(){if(SG){scene.remove(SG.boat);if(SG.rain)scene.remove(SG.rain);if(SG.sh)SG.sh.list.forEach(c=>scene.remove(c.o));if(SG.kr)SG.kr.list.forEach(k=>scene.remove(k.o));if(SG.cn){if(SG.cn.ship)scene.remove(SG.cn.ship);SG.cn.list.forEach(c=>scene.remove(c.ball))}if(SG.sk)SG.sk.list.forEach(b=>scene.remove(b.g));SG=null}$('#warn').classList.remove('show');$('#warn').textContent='문어 다리가 다가와요!';WAMP=1;scene.fog.color.set(0xcdeaf3);scene.fog.near=45;scene.fog.far=175;scene.background=SKYTEX;hemi.intensity=1.5;sun.intensity=2.4;$('#stage').classList.remove('sailing');sailCardHide();tentacles.forEach(t=>t.o.visible=true)}
 function toMap(){SND.stop();if(G)G.mode='over';sailClear();$('#qp').classList.remove('show');$('#vPlay').classList.add('hide');$('#vMap').classList.remove('hide');drawMap()}
 
 /* ---------- 조작 ---------- */
