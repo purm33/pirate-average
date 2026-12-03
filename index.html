@@ -1336,10 +1336,10 @@ function check(val){
     fb('ok',`<b>정답! 부두가 이어져요 🪙+${gain} ${G.combo>1?`🔥 ${G.combo}연속`:''}</b><br>${c.explain}`,'건너가기 →');
   }else{
     G.combo=0;G.hearts--;G.q.tries++;hud();SND.bad();
-    if(G.hearts<=0){lockInputs();fb('bad',`<b>하트가 모두 사라졌어요</b><br>${c.explain}`);G.mode='over';play('Death');setTimeout(fail,1800);return}
-    if(G.q.tries<2&&c.type==='num'){fb('bad',`<b>부두가 흔들려요! 다시 계산해 봐요 (하트 −1)</b><br>힌트를 눌러 봐도 좋아요.`);const i=$('#inp');i.value='';i.focus();return}
-    lockInputs();
-    fb('bad',`<b>아쉬워요! 정답은 ${c.answer}${c.type==='num'?c.unit:''} — 선원들이 부두를 이어 줬어요</b><br>${c.explain}`,'건너가기 →');
+    if(G.hearts<=0){lockInputs();fb('bad',`<b>하트가 모두 사라졌어요</b><br>섬을 처음부터 다시 도전해요.`);G.mode='over';play('Death');setTimeout(fail,1800);return}
+    if(c.type==='num'){fb('bad',`<b>부두가 흔들려요! 다시 계산해 봐요 (하트 −1)</b><br>정답을 맞혀야 부두가 이어져요. 힌트를 눌러 봐도 좋아요.`);const i=$('#inp');i.value='';i.focus();return}
+    document.querySelectorAll('.choice').forEach(x=>{if(x.dataset.c===val)x.disabled=true});
+    fb('bad',`<b>틀렸어요! 다시 골라 봐요 (하트 −1)</b><br>정답을 맞혀야 부두가 이어져요. 힌트를 눌러 봐도 좋아요.`);
   }
 }
 function closeQ(){
