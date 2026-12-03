@@ -536,7 +536,7 @@ function sailGate(s){
   const ok=k===s.q.a;S2G.n++;
   s.mats.forEach((m,j)=>{if(j===s.q.a)m.color.set(0x9effa8);else if(j===k)m.color.set(0xff9a9a)});
   if(ok){S2G.ok++;SG.got+=10;SND.ok();banner('정답! 🪙+10',1300)}
-  else{SND.bad();SG.spin=1.4;banner('소용돌이에 빠졌어요!',1300)}
+  else{SG.inv=0;sailHurt('틀렸어요! 하트 −1');SND.bad()}
   sailCard(`<b>${ok?'정답이에요!':'아쉬워요!'}</b> 정답: <b>${s.q.o[s.q.a]}</b><br>${s.q.w}`,'mini res');
   SG.card=4.5;sailHud();SG.si++;SG.phase='sail';
 }
@@ -625,7 +625,7 @@ function sailRender(dt){
   renderer.render(scene,camera);
 }
 function sailFail(){
-  s2box(`<h2>배가 부서졌어요 🌊</h2><p>하트가 모두 사라졌어요.<br>암초와 바다 괴물을 피해서 다시 항해해요!</p>
+  s2box(`<h2>배가 부서졌어요 🌊</h2><p>하트가 모두 사라졌어요.<br>문제를 차근차근 풀고, 암초와 바다 괴물을 피해서 다시 항해해요!</p>
    <div class="btns"><button class="go" id="sre">다시 항해</button><button class="back" id="sgo">보물 지도로</button></div>`);
   $('#sre').onclick=()=>s2open(S2G.i);$('#sgo').onclick=()=>{$('#ov').classList.remove('show');toMap()};
 }
