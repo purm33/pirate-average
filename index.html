@@ -146,7 +146,7 @@ td.q{color:var(--flag);font-family:Jua;font-size:22px}
 <div class="wrap">
   <div class="top">
     <h1>평균 해적단 · 보물섬 원정</h1>
-    <div class="stat"><span class="pill" id="pStar">⭐ 0 / 15</span><span class="pill" id="pAlt">🪙 0</span></div>
+    <div class="stat"><span class="pill" id="pStar">🏝 0 / 5</span><span class="pill" id="pAlt">🪙 0</span></div>
   </div>
   <div class="err hide" id="err">3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</div>
 
@@ -156,7 +156,7 @@ td.q{color:var(--flag);font-family:Jua;font-size:22px}
     <div class="camps" id="camps"></div>
     <p class="goal">조종: <span class="keys">←↑↓→</span> 또는 <span class="keys">WASD</span> 이동, <span class="keys">스페이스</span> 점프 (터치 화면은 왼쪽 조이스틱과 점프 버튼).
       섬과 부두를 뛰어 건너고, 끊어진 부두 앞 <b>?</b> 해골 표지판에서 평균 문제를 풀면 부두가 이어져요. 바다에 빠지거나 뒤쫓는 문어 다리에 잡히면 하트가 줄어요!
-      다섯 섬을 지나 보물상자를 차지하고 별 15개에 도전! 5번 섬을 깨면 2단계 가능성 문제가 열리고, 더 도전하고 싶은 친구는 심화 6·7번 섬에 갈 수 있어요.
+      다섯 섬을 차례로 통과해 보물을 차지하세요! 5번 섬을 깨면 2단계 가능성 문제가 열리고, 더 도전하고 싶은 친구는 심화 6·7번 섬에 갈 수 있어요.
       <button class="reset" id="reset">기록 지우고 처음부터</button></p>
     <section class="cabin" id="s2"></section>
     <section class="cabin" id="cabin"></section>
@@ -736,9 +736,9 @@ function drawMap(){
     const lock=!TEACH&&(s.adv?!(save.stars[i-1]>0):i>cleared),now=!s.adv&&i===cleared;
     return `<button class="camp ${lock?'lock':''} ${now?'now':''}" data-i="${i}" ${lock||!ready?'disabled':''}>
      <small>${s.adv?'<b style="color:#7b3fa0">심화 · 선택</b> ':''}${i+1}번 섬 · ${s.name}${lock?(s.adv?' · '+i+'번 섬을 깨면 열려요':' · 잠김'):''}</small><h3>${s.title}</h3><small>${s.desc} · 부두 ${s.n}개</small>
-     <span class="stars">${'★'.repeat(save.stars[i])}${'☆'.repeat(3-save.stars[i])}</span></button>`}).join('');
+     <span class="stars" style="font-size:16px;font-family:Jua">${save.stars[i]>0?'<span style="color:var(--ok)">✔ 통과</span>':'<span style="color:var(--soft)">아직 도전 전</span>'}</span></button>`}).join('');
   if(TEACH&&!$('#tbadge'))$('.stat').insertAdjacentHTML('afterbegin','<span class="pill" id="tbadge" style="background:#7b3fa0;color:#fff;border-color:#7b3fa0">교사 체험 모드 · 모두 열림</span>');
-  $('#pStar').textContent=`⭐ ${sum(main5())} / 15${sum(save.stars.slice(5))?` · 심화 ★${sum(save.stars.slice(5))}`:''}`;
+  $('#pStar').textContent=`🏝 통과 ${main5().filter(x=>x>0).length} / 5${save.stars.slice(5).some(x=>x>0)?` · 심화 ${save.stars.slice(5).filter(x=>x>0).length} / 2`:''}`;
   $('#pAlt').textContent=`🪙 ${coins()}`;drawCabin();drawStage2();drawIsle();drawPets();
 }
 
@@ -1378,9 +1378,9 @@ function finish(){
   SND.stop();SND.win();
   const stars=starsOf();
   save.stars[G.i]=Math.max(save.stars[G.i],stars);save.alt[G.i]=Math.max(save.alt[G.i],G.alt);store();
-  const top=G.i===4,adv=!!G.st.adv,boxes=stars===3?2:1;
-  ov(`<h2>${top?'💰 보물섬 정복!':adv?'🌀 심화 '+G.st.name+' 통과!':G.st.name+' 통과!'}</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-   <p>잃은 하트 ${G.maxh-G.hearts}개 · 주운 금화 ${G.gems}개 · 금화 점수 ${G.alt}${top?'<br>평균 해적단이 전설의 보물을 손에 넣었어요!':''}${adv?'<br>어려운 심화 섬을 해냈어요. 진짜 평균 해적이에요!':''}${sum(main5())===15&&G.i<5?'<br>별 15개, 완벽한 항해!':''}<br><small>하트를 하나도 안 잃으면 ★★★ · 1~2개 ★★ · 3개 이상 ★<br>★★★이면 보물상자 2개!</small></p>
+  const top=G.i===4,adv=!!G.st.adv,boxes=1;
+  ov(`<h2>${top?'💰 보물섬 정복!':adv?'🌀 심화 '+G.st.name+' 통과!':G.st.name+' 통과!'}</h2><div class="big">🎉</div>
+   <p>잃은 하트 ${G.maxh-G.hearts}개 · 주운 금화 ${G.gems}개 · 금화 점수 ${G.alt}${top?'<br>평균 해적단이 전설의 보물을 손에 넣었어요!':''}${adv?'<br>어려운 심화 섬을 해냈어요. 진짜 평균 해적이에요!':''}${G.i<4?`<br>${G.i+2}번 섬이 열렸어요!`:''}${G.i===4?'<br>2단계 가능성 항해와 심화 6번 섬이 열렸어요!':''}${G.i===5?'<br>심화 7번 섬이 열렸어요!':''}</p>
    <button class="go" id="ovChest">보물상자 열기 (${boxes}개)</button>`);
   $('#ovChest').onclick=()=>chest(boxes);$('#ovChest').focus();
 }
