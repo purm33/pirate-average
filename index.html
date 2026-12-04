@@ -499,7 +499,7 @@ async function sailStart(stops){
   SG={stops,si:0,boat,ori,x:0,z:0,vx:0,spd:0,obs,coins,fz,phase:'sail',hearts:5,maxh:5,inv:0,t:0,got:0,spin:0,shake:0,card:0};
   SG.wv={on:false,t:rf(5,7),gap:[0,[9,12],[7,10],[5,8]][S2G.i],list:[]};
   SG.sh={on:S2G.i>=1,t:rf(6,8),gap:[0,[10,13],[7,10],[6,9]][S2G.i],rel:[0,9,10,11][S2G.i],list:[]};
-  SG.kr={on:S2G.i===3,t:rf(4,6),list:[]};
+  SG.kr={on:S2G.i===3,t:rf(2,4),list:[]};
   SG.cn={on:S2G.i>=2,t:rf(3,4),list:[],ship:null,side:Math.random()<.5?-1:1};
   if(SG.cn.on){SG.cn.ships=[-1,1].map(sd=>({sd,o:place('Ship_Large',{h:10,parent:scene,ry:0})}))}
   SG.sk={on:S2G.i===3,t:rf(5,7),list:[]};
@@ -523,7 +523,7 @@ function sailCardHide(){$('#sailq').className='sailq'}
 function sailArrive(s){
   SG.spd=0;
   if(SG.sh){SG.sh.list.forEach(c=>scene.remove(c.o));SG.sh.list=[];SG.sh.t=Math.max(SG.sh.t,4)}
-  if(SG.kr){SG.kr.list.forEach(k=>{scene.remove(k.o);world.remove(k.ring)});SG.kr.list=[];SG.kr.t=Math.max(SG.kr.t,4)}
+  if(SG.kr){SG.kr.list.forEach(k=>{scene.remove(k.o);world.remove(k.ring)});SG.kr.list=[];SG.kr.t=Math.max(SG.kr.t,2)}
   if(SG.cn){SG.cn.list.forEach(c=>{world.remove(c.ring);scene.remove(c.ball)});SG.cn.list=[];SG.cn.t=Math.max(SG.cn.t,3)}
   if(SG.sk){SG.sk.list.forEach(b=>scene.remove(b.g));SG.sk.list=[];SG.sk.t=Math.max(SG.sk.t,4)}
   $('#warn').classList.remove('show');
@@ -616,7 +616,7 @@ function sailUpdate(dt){
   }
   // 8차시 거대 문어: 앞에서 솟아오르거나, 옆에서 솟아 물길을 휩쓸어요
   if(S.kr.on){
-    if(S.phase==='sail'){S.kr.t-=dt;if(S.kr.t<=0){S.kr.t=rf(4.5,6);
+    if(S.phase==='sail'){S.kr.t-=dt;if(S.kr.t<=0){S.kr.t=rf(2,4);
       const side=Math.random()<.5,sd=Math.random()<.5?-1:1;
       const kx=side?sd*13:clamp(S.x+rf(-3,3),-12,12),kz=side?S.z-rf(16,19):S.z-rf(26,32);
       const geo=side?new THREE.PlaneGeometry(27,2.6):new THREE.RingGeometry(1.4,1.9,24);
